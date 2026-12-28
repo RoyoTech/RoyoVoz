@@ -172,6 +172,24 @@ impl MicCapture {
                     None,
                 )?
             }
+            SampleFormat::I32 => {
+                let rs = Arc::clone(&resampler);
+                device.build_input_stream(
+                    config.clone(),
+                    move |data: &[i32], _| {
+                        push_interleaved(
+                            data,
+                            channels,
+                            |s| (s as f64 / i32::MAX as f64) as f32,
+                            &rs,
+                            &buf_cb,
+                            &lvl_cb,
+                        );
+                    },
+                    err_fn,
+                    None,
+                )?
+            }
             SampleFormat::U16 => {
                 let rs = Arc::clone(&resampler);
                 device.build_input_stream(
@@ -190,8 +208,33 @@ impl MicCapture {
                     None,
                 )?
             }
+            SampleFormat::U8 => {
+                let rs = Arc::clone(&resampler);
+                device.build_input_stream(
+                    config.clone(),
+                    move |data: &[u8], _| {
+                        push_interleaved(
+                            data,
+                            channels,
+                            |s| (s as f32 - 128.0) / 128.0,
+                            &rs,
+                            &buf_cb,
+                            &lvl_cb,
+                        );
+                    },
+                    err_fn,
+                    None,
+                )?
+            }
             other => return Err(anyhow!("Formato de audio no soportado: {other:?}")),
         };
+        log::info!(
+            "MicCapture started: device='{}' rate={}Hz ch={} fmt={:?}",
+            device_name,
+            input_sample_rate,
+            channels,
+            sample_format
+        );
 
         stream.play().context("starting microphone stream")?;
 

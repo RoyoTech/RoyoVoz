@@ -2,10 +2,10 @@
 
 **Hablar es escribir.**
 
-[![Descargar para Windows (Instalador)](https://img.shields.io/badge/Descargar_Windows_x64-RoyoVoz_v0.1.0_(7.5_MB)-000000?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe)
-[![Binario Portable](https://img.shields.io/badge/Binario_Portable-royovoz.exe_(16.2_MB)-24292F?style=for-the-badge)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/royovoz.exe)
+[![Descargar para Windows (Instalador)](https://img.shields.io/badge/Descargar_Windows_x64-RoyoVoz_v0.1.1_(5.9_MB)-000000?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.1/RoyoVoz-Setup-x64-v0.1.1.exe)
+[![Binario Portable](https://img.shields.io/badge/Binario_Portable-royovoz.exe_(10.7_MB)-24292F?style=for-the-badge)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.1/royovoz.exe)
 
-**Clic directo:** [RoyoVoz-Setup-x64-v0.1.0.exe](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe) · [royovoz.exe](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/royovoz.exe) · [SHA256SUMS.txt](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/SHA256SUMS.txt) · [Releases](https://github.com/RoyoTech/RoyoVoz/releases/latest)
+**Clic directo:** [RoyoVoz-Setup-x64-v0.1.1.exe](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.1/RoyoVoz-Setup-x64-v0.1.1.exe) · [royovoz.exe](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.1/royovoz.exe) · [SHA256SUMS.txt](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.1/SHA256SUMS.txt) · [Releases](https://github.com/RoyoTech/RoyoVoz/releases/latest)
 
 RoyoVoz es una aplicación nativa para **Windows 11**, ligera, privada, gratuita y **100% desarrollada en Rust**, pensada para dictar por voz directamente en cualquier aplicación del PC: **Pi, Codex, OpenCode, Windows Terminal, WhatsApp, navegadores y editores**.
 
@@ -49,7 +49,7 @@ Una alternativa abierta y respetuosa de tu privacidad frente a Wispr Flow y sust
 
 ## Instalación
 
-1. Descarga [`RoyoVoz-Setup-x64-v0.1.0.exe`](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe) (o revisa la [última versión en Releases](https://github.com/RoyoTech/RoyoVoz/releases/latest)).
+1. Descarga [`RoyoVoz-Setup-x64-v0.1.1.exe`](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.1/RoyoVoz-Setup-x64-v0.1.1.exe) (o revisa la [última versión en Releases](https://github.com/RoyoTech/RoyoVoz/releases/latest)).
 2. Ejecuta el instalador (no requiere permisos de administrador).
 3. En el primer arranque, RoyoVoz abrirá la pestaña **Modelos** para descargar los pesos locales de TinyASR (~35 MiB desde HuggingFace). También puedes descargarlos desde CLI:
 

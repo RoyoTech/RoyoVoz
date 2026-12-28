@@ -1,5 +1,5 @@
 use royovoz_core::HotkeySpec;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::thread;
 use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
@@ -30,10 +30,18 @@ struct HookShared {
     listening: AtomicBool,
     combo_active: AtomicBool,
     suppress_trigger_up: AtomicBool,
+    // Track physical modifier states directly inside WH_KEYBOARD_LL (zero GetAsyncKeyState race!).
+    lctrl: AtomicBool,
+    rctrl: AtomicBool,
+    lalt: AtomicBool,
+    ralt: AtomicBool,
+    lshift: AtomicBool,
+    rshift: AtomicBool,
+    lwin: AtomicBool,
+    rwin: AtomicBool,
 }
 
 static HOOK_STATE: OnceLock<Arc<HookShared>> = OnceLock::new();
-static HOOK_HANDLE: AtomicU32 = AtomicU32::new(0);
 
 pub struct HotkeyListener {
     shared: Arc<HookShared>,
@@ -49,6 +57,14 @@ impl HotkeyListener {
             listening: AtomicBool::new(false),
             combo_active: AtomicBool::new(false),
             suppress_trigger_up: AtomicBool::new(false),
+            lctrl: AtomicBool::new(false),
+            rctrl: AtomicBool::new(false),
+            lalt: AtomicBool::new(false),
+            ralt: AtomicBool::new(false),
+            lshift: AtomicBool::new(false),
+            rshift: AtomicBool::new(false),
+            lwin: AtomicBool::new(false),
+            rwin: AtomicBool::new(false),
         });
         let _ = HOOK_STATE.set(Arc::clone(&shared));
 
@@ -57,12 +73,13 @@ impl HotkeyListener {
             .name("royovoz-hotkey".to_string())
             .spawn(move || unsafe {
                 let tid = GetCurrentThreadId();
-                let hook: HHOOK = SetWindowsHookExW(WH_KEYBOARD_LL, Some(ll_keyboard_proc), core::ptr::null_mut(), 0);
+                let hook: HHOOK =
+                    SetWindowsHookExW(WH_KEYBOARD_LL, Some(ll_keyboard_proc), core::ptr::null_mut(), 0);
                 if hook.is_null() {
                     let _ = tid_tx.send(Err("SetWindowsHookExW(WH_KEYBOARD_LL) failed".into()));
                     return;
                 }
-                HOOK_HANDLE.store(hook as usize as u32, Ordering::Relaxed);
+                log::info!("WH_KEYBOARD_LL hook installed on thread {tid}");
                 let _ = tid_tx.send(Ok(tid));
 
                 let mut msg: MSG = core::mem::zeroed();
@@ -94,6 +111,29 @@ impl HotkeyListener {
             *guard = spec;
         }
     }
+
+    /// True if Ctrl, Alt, or Win are physically held down right now (defer SendInput while held!).
+    pub fn are_shortcut_modifiers_down() -> bool {
+        if let Some(s) = HOOK_STATE.get() {
+            if s.lctrl.load(Ordering::Relaxed)
+                || s.rctrl.load(Ordering::Relaxed)
+                || s.lalt.load(Ordering::Relaxed)
+                || s.ralt.load(Ordering::Relaxed)
+                || s.lwin.load(Ordering::Relaxed)
+                || s.rwin.load(Ordering::Relaxed)
+            {
+                return true;
+            }
+        }
+        is_vk_down(VK_CONTROL)
+            || is_vk_down(VK_LCONTROL)
+            || is_vk_down(VK_RCONTROL)
+            || is_vk_down(VK_MENU)
+            || is_vk_down(VK_LMENU)
+            || is_vk_down(VK_RMENU)
+            || is_vk_down(VK_LWIN)
+            || is_vk_down(VK_RWIN)
+    }
 }
 
 impl Drop for HotkeyListener {
@@ -109,6 +149,32 @@ impl Drop for HotkeyListener {
 
 fn is_vk_down(vk: u16) -> bool {
     unsafe { (GetAsyncKeyState(vk as i32) as u16 & 0x8000) != 0 }
+}
+
+fn update_modifier_state(shared: &HookShared, vk: u32, is_down: bool) {
+    match vk as u16 {
+        VK_LCONTROL => shared.lctrl.store(is_down, Ordering::Relaxed),
+        VK_RCONTROL => shared.rctrl.store(is_down, Ordering::Relaxed),
+        VK_CONTROL => {
+            shared.lctrl.store(is_down, Ordering::Relaxed);
+            shared.rctrl.store(is_down, Ordering::Relaxed);
+        }
+        VK_LMENU => shared.lalt.store(is_down, Ordering::Relaxed),
+        VK_RMENU => shared.ralt.store(is_down, Ordering::Relaxed),
+        VK_MENU => {
+            shared.lalt.store(is_down, Ordering::Relaxed);
+            shared.ralt.store(is_down, Ordering::Relaxed);
+        }
+        VK_LSHIFT => shared.lshift.store(is_down, Ordering::Relaxed),
+        VK_RSHIFT => shared.rshift.store(is_down, Ordering::Relaxed),
+        VK_SHIFT => {
+            shared.lshift.store(is_down, Ordering::Relaxed);
+            shared.rshift.store(is_down, Ordering::Relaxed);
+        }
+        VK_LWIN => shared.lwin.store(is_down, Ordering::Relaxed),
+        VK_RWIN => shared.rwin.store(is_down, Ordering::Relaxed),
+        _ => {}
+    }
 }
 
 fn is_modifier_vk(vk: u32) -> bool {
@@ -128,11 +194,26 @@ fn is_modifier_vk(vk: u32) -> bool {
     )
 }
 
-fn modifiers_match(spec: &HotkeySpec) -> bool {
-    let ctrl = is_vk_down(VK_CONTROL) || is_vk_down(VK_LCONTROL) || is_vk_down(VK_RCONTROL);
-    let alt = is_vk_down(VK_MENU) || is_vk_down(VK_LMENU) || is_vk_down(VK_RMENU);
-    let shift = is_vk_down(VK_SHIFT) || is_vk_down(VK_LSHIFT) || is_vk_down(VK_RSHIFT);
-    let win = is_vk_down(VK_LWIN) || is_vk_down(VK_RWIN);
+fn modifiers_match(shared: &HookShared, spec: &HotkeySpec) -> bool {
+    let ctrl = shared.lctrl.load(Ordering::Relaxed)
+        || shared.rctrl.load(Ordering::Relaxed)
+        || is_vk_down(VK_CONTROL)
+        || is_vk_down(VK_LCONTROL)
+        || is_vk_down(VK_RCONTROL);
+    let alt = shared.lalt.load(Ordering::Relaxed)
+        || shared.ralt.load(Ordering::Relaxed)
+        || is_vk_down(VK_MENU)
+        || is_vk_down(VK_LMENU)
+        || is_vk_down(VK_RMENU);
+    let shift = shared.lshift.load(Ordering::Relaxed)
+        || shared.rshift.load(Ordering::Relaxed)
+        || is_vk_down(VK_SHIFT)
+        || is_vk_down(VK_LSHIFT)
+        || is_vk_down(VK_RSHIFT);
+    let win = shared.lwin.load(Ordering::Relaxed)
+        || shared.rwin.load(Ordering::Relaxed)
+        || is_vk_down(VK_LWIN)
+        || is_vk_down(VK_RWIN);
     ctrl == spec.ctrl && alt == spec.alt && shift == spec.shift && win == spec.win
 }
 
@@ -158,7 +239,6 @@ fn is_intervention_key(vk: u32) -> bool {
     ) {
         return true;
     }
-    // Printable ASCII / letters / digits / space / OEM punctuation
     matches!(vk, 0x20 | 0x30..=0x39 | 0x41..=0x5A | 0x60..=0x6F | 0xBA..=0xE2)
 }
 
@@ -178,7 +258,6 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
         };
 
         let kb = &*(lparam as *const KBDLLHOOKSTRUCT);
-        // CRITICAL: ignore our own SendInput keystrokes completely so they never recurse or trigger intervention!
         if (kb.flags & LLKHF_INJECTED) != 0 {
             return CallNextHookEx(core::ptr::null_mut(), code, wparam, lparam);
         }
@@ -187,53 +266,61 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
         let is_up = wparam as u32 == WM_KEYUP || wparam as u32 == WM_SYSKEYUP;
         let vk = kb.vkCode;
 
+        if is_down || is_up {
+            update_modifier_state(shared, vk, is_down);
+        }
+
         let spec = match shared.spec.lock() {
             Ok(g) => g.clone(),
             Err(_) => return CallNextHookEx(core::ptr::null_mut(), code, wparam, lparam),
         };
 
-        // Esc cancels active dictation cleanly without affecting other dialogs.
         if is_down && vk == VK_ESCAPE as u32 && shared.listening.load(Ordering::Relaxed) {
             shared.combo_active.store(false, Ordering::Relaxed);
+            log::info!("Esc pressed -> CancelEsc");
             send_event(shared, HotkeyEvent::CancelEsc);
             return 1;
         }
 
-        // Trigger key pressed with exact modifiers -> start/toggle dictation and swallow the Space keystroke.
         if vk == spec.vk {
             if is_down {
                 if shared.combo_active.load(Ordering::Relaxed) {
-                    // Key auto-repeat while held -> swallow silently so no spaces leak.
                     return 1;
                 }
-                if modifiers_match(&spec) {
+                if modifiers_match(shared, &spec) {
                     shared.combo_active.store(true, Ordering::Relaxed);
                     shared.suppress_trigger_up.store(true, Ordering::Relaxed);
+                    log::info!("Hotkey DOWN ({})", spec.display_label());
                     send_event(shared, HotkeyEvent::Down);
                     return 1;
                 }
             } else if is_up && shared.suppress_trigger_up.swap(false, Ordering::Relaxed) {
                 if shared.combo_active.swap(false, Ordering::Relaxed) {
+                    log::info!("Hotkey UP (trigger key)");
                     send_event(shared, HotkeyEvent::Up);
                 }
                 return 1;
             }
         }
 
-        // Releasing a required modifier while combo is held also ends push-to-talk cleanly.
         if is_up && shared.combo_active.load(Ordering::Relaxed) {
-            let released_needed_mod = (spec.ctrl && matches!(vk as u16, VK_CONTROL | VK_LCONTROL | VK_RCONTROL))
-                || (spec.alt && matches!(vk as u16, VK_MENU | VK_LMENU | VK_RMENU))
-                || (spec.shift && matches!(vk as u16, VK_SHIFT | VK_LSHIFT | VK_RSHIFT))
-                || (spec.win && matches!(vk as u16, VK_LWIN | VK_RWIN));
+            let released_needed_mod =
+                (spec.ctrl && matches!(vk as u16, VK_CONTROL | VK_LCONTROL | VK_RCONTROL))
+                    || (spec.alt && matches!(vk as u16, VK_MENU | VK_LMENU | VK_RMENU))
+                    || (spec.shift && matches!(vk as u16, VK_SHIFT | VK_LSHIFT | VK_RSHIFT))
+                    || (spec.win && matches!(vk as u16, VK_LWIN | VK_RWIN));
             if released_needed_mod {
                 shared.combo_active.store(false, Ordering::Relaxed);
+                log::info!("Hotkey UP (modifier released)");
                 send_event(shared, HotkeyEvent::Up);
             }
         }
 
-        // Detect manual typing/navigation by the user while dictation is active so corrections never delete it.
-        if is_down && shared.listening.load(Ordering::Relaxed) && is_intervention_key(vk) {
+        if is_down
+            && shared.listening.load(Ordering::Relaxed)
+            && !shared.combo_active.load(Ordering::Relaxed)
+            && is_intervention_key(vk)
+        {
             send_event(shared, HotkeyEvent::ManualKeyIntervention);
         }
 

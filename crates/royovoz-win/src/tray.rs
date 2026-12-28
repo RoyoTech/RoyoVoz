@@ -4,8 +4,8 @@ use std::thread;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Shell::{
-    NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW,
-    Shell_NotifyIconW,
+    NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_TIP, NIIF_INFO, NIIF_WARNING, NIM_ADD, NIM_DELETE,
+    NIM_MODIFY, NOTIFYICONDATAW, Shell_NotifyIconW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu,
@@ -13,11 +13,12 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     MF_STRING, MF_UNCHECKED, MSG, PostMessageW, PostQuitMessage, RegisterClassW,
     SetForegroundWindow, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_NONOTIFY, TPM_RETURNCMD,
     TrackPopupMenu, TranslateMessage, WM_APP, WM_CLOSE, WM_DESTROY, WM_LBUTTONDBLCLK,
-    WM_RBUTTONUP, WNDCLASSW,
+    WM_LBUTTONUP, WM_RBUTTONUP, WNDCLASSW,
 };
 
 const WM_TRAY_CALLBACK: u32 = WM_APP + 42;
 const WM_TRAY_UPDATE: u32 = WM_APP + 43;
+const WM_TRAY_BALLOON: u32 = WM_APP + 44;
 
 const IDM_TOGGLE_DICTATION: usize = 1001;
 const IDM_OPEN_HISTORY: usize = 1002;
@@ -62,6 +63,7 @@ impl Default for TrayState {
 struct TrayShared {
     tx: Mutex<mpsc::Sender<TrayAction>>,
     state: Mutex<TrayState>,
+    balloon: Mutex<Option<(String, String, bool)>>,
     hwnd: Mutex<isize>,
     icon_rgba: Vec<u8>,
     icon_size: usize,
@@ -83,6 +85,7 @@ impl TrayController {
         let _ = TRAY_SHARED.set(TrayShared {
             tx: Mutex::new(tx),
             state: Mutex::new(initial_state),
+            balloon: Mutex::new(None),
             hwnd: Mutex::new(0),
             icon_rgba,
             icon_size,
@@ -152,7 +155,18 @@ impl TrayController {
                 while GetMessageW(&mut msg, core::ptr::null_mut(), 0, 0) > 0 {
                     if msg.message == WM_TRAY_UPDATE {
                         write_tooltip(&mut nid, &tooltip_text());
+                        nid.uFlags = NIF_TIP;
                         Shell_NotifyIconW(NIM_MODIFY, &nid);
+                        continue;
+                    }
+                    if msg.message == WM_TRAY_BALLOON {
+                        if let Some((title, body, is_warn)) = TRAY_SHARED
+                            .get()
+                            .and_then(|s| s.balloon.lock().ok().and_then(|mut g| g.take()))
+                        {
+                            write_balloon(&mut nid, &title, &body, is_warn);
+                            Shell_NotifyIconW(NIM_MODIFY, &nid);
+                        }
                         continue;
                     }
                     TranslateMessage(&msg);
@@ -184,6 +198,21 @@ impl TrayController {
             {
                 unsafe {
                     PostMessageW(*h as HWND, WM_TRAY_UPDATE, 0, 0);
+                }
+            }
+        }
+    }
+
+    pub fn notify(&self, title: &str, message: &str, is_warning: bool) {
+        if let Some(shared) = TRAY_SHARED.get() {
+            if let Ok(mut b) = shared.balloon.lock() {
+                *b = Some((title.to_string(), message.to_string(), is_warning));
+            }
+            if let Ok(h) = shared.hwnd.lock()
+                && *h != 0
+            {
+                unsafe {
+                    PostMessageW(*h as HWND, WM_TRAY_BALLOON, 0, 0);
                 }
             }
         }
@@ -229,6 +258,19 @@ fn write_tooltip(nid: &mut NOTIFYICONDATAW, text: &str) {
     }
 }
 
+fn write_balloon(nid: &mut NOTIFYICONDATAW, title: &str, body: &str, is_warning: bool) {
+    nid.uFlags = NIF_INFO;
+    nid.szInfoTitle.fill(0);
+    for (dst, ch) in nid.szInfoTitle.iter_mut().take(63).zip(title.encode_utf16()) {
+        *dst = ch;
+    }
+    nid.szInfo.fill(0);
+    for (dst, ch) in nid.szInfo.iter_mut().take(255).zip(body.encode_utf16()) {
+        *dst = ch;
+    }
+    nid.dwInfoFlags = if is_warning { NIIF_WARNING } else { NIIF_INFO };
+}
+
 unsafe extern "system" fn tray_wnd_proc(
     hwnd: HWND,
     msg: u32,
@@ -239,7 +281,7 @@ unsafe extern "system" fn tray_wnd_proc(
         match msg {
             WM_TRAY_CALLBACK => {
                 let ev = lparam as u32;
-                if ev == WM_RBUTTONUP {
+                if ev == WM_RBUTTONUP || ev == WM_LBUTTONUP {
                     show_context_menu(hwnd);
                 } else if ev == WM_LBUTTONDBLCLK {
                     emit(TrayAction::OpenHistory);

@@ -19,11 +19,59 @@ use royovoz_win::{
     SessionInjector, SoundCue, TrayAction, TrayController, TrayState, WindowSnapshot,
     autostart, capture_foreground, sound,
 };
+use std::fs::{OpenOptions};
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
+
+struct FileLogger {
+    file: Mutex<Option<std::fs::File>>,
+}
+
+static FILE_LOGGER: OnceLock<FileLogger> = OnceLock::new();
+
+impl log::Log for FileLogger {
+    fn enabled(&self, metadata: &log::Metadata) -> bool {
+        metadata.level() <= log::Level::Info
+    }
+
+    fn log(&self, record: &log::Record) {
+        if !self.enabled(record.metadata()) {
+            return;
+        }
+        if let Ok(mut guard) = self.file.lock()
+            && let Some(f) = guard.as_mut()
+        {
+            let ts = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
+            let _ = writeln!(f, "[{ts}] {:<5} {}", record.level(), record.args());
+            let _ = f.flush();
+        }
+    }
+
+    fn flush(&self) {
+        if let Ok(mut guard) = self.file.lock()
+            && let Some(f) = guard.as_mut()
+        {
+            let _ = f.flush();
+        }
+    }
+}
+
+fn init_logger() {
+    let dir = AppConfig::local_data_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("royovoz.log");
+    let file = OpenOptions::new().create(true).append(true).open(&path).ok();
+    let logger = FILE_LOGGER.get_or_init(|| FileLogger {
+        file: Mutex::new(file),
+    });
+    let _ = log::set_logger(logger);
+    log::set_max_level(log::LevelFilter::Info);
+    log::info!("=== RoyoVoz v{} starting (args: {:?}) ===", env!("CARGO_PKG_VERSION"), std::env::args().collect::<Vec<_>>());
+}
 
 fn enable_per_monitor_dpi() {
     use windows_sys::Win32::UI::HiDpi::{
@@ -44,7 +92,13 @@ fn spawn_panel_child(tab_arg: &str) {
 
 fn main() {
     enable_per_monitor_dpi();
+    init_logger();
     let args: Vec<String> = std::env::args().collect();
+
+    if args.iter().any(|a| a == "--diag") {
+        run_diagnostics();
+        return;
+    }
 
     if let Some(arg) = args.iter().find(|a| a.starts_with("--panel")) {
         let tab = arg
@@ -178,6 +232,19 @@ fn run_daemon() -> Result<()> {
         32,
         tray_tx,
     )?;
+    if engine.is_some() {
+        tray.notify(
+            "RoyoVoz está listo",
+            &format!("Pulsa {} para dictar (toque = continuo, mantener = PTT, Esc = detener).", cfg.hotkey.display_label()),
+            false,
+        );
+    } else {
+        tray.notify(
+            "RoyoVoz — faltan modelos",
+            "Descarga los modelos locales desde la ventana de Modelos (~35 MiB).",
+            true,
+        );
+    }
 
     let mut controller = DictationController::new(cfg.tap_threshold_ms);
     let mut active: Option<ActiveSession> = None;
@@ -365,10 +432,23 @@ fn start_session(
         Ok(m) => m,
         Err(e) => {
             log::error!("Microphone start failed: {e:#}");
+            tray.notify(
+                "RoyoVoz — error de micrófono",
+                &format!("No se pudo abrir el micrófono: {e}"),
+                true,
+            );
             tray.update_state(build_tray_state(cfg, false, "Error de micrófono"));
             return;
         }
     };
+    log::info!(
+        "Session started: target='{}' ({}) hwnd=0x{:x} mic='{}' ({}Hz)",
+        target.process_name,
+        target.window_title,
+        target.hwnd,
+        mic.device_name,
+        mic.input_sample_rate
+    );
 
     let dictionary: Vec<DictionaryEntry> = storage
         .lock()
@@ -466,13 +546,52 @@ fn run_dictation_worker(
     let mut committed_segments: Vec<String> = Vec::new();
     let mut final_override: Option<String> = None;
     let mut last_partial = String::new();
+    let mut pending_partial: Option<String> = None;
+    let mut pending_commits: Vec<String> = Vec::new();
     let mut last_ui_emit = Instant::now() - Duration::from_secs(1);
     let debounce = Duration::from_millis(cfg.update_debounce_ms.max(10));
+
+    let flush_pending = |pending_commits: &mut Vec<String>,
+                         pending_partial: &mut Option<String>,
+                         injector: &mut SessionInjector,
+                         is_finish: bool| {
+        if !matches!(
+            cfg.streaming_mode,
+            StreamingMode::Progressive | StreamingMode::Sentence
+        ) {
+            return;
+        }
+        while let Some(seg) = pending_commits.first().cloned() {
+            let res = injector.lock_committed(&seg);
+            if res == ApplyResult::DeferredModifiers {
+                return;
+            }
+            pending_commits.remove(0);
+            if !is_finish && res != ApplyResult::WindowSwitched {
+                let _ = injector.emit_separator_space();
+            }
+            if res == ApplyResult::WindowSwitched {
+                pending_commits.clear();
+                *pending_partial = None;
+                return;
+            }
+        }
+        if cfg.streaming_mode == StreamingMode::Progressive
+            && let Some(part) = pending_partial.clone()
+        {
+            let res = injector.apply_open(&part);
+            if res != ApplyResult::DeferredModifiers {
+                *pending_partial = None;
+            }
+        }
+    };
 
     let handle_events = |events: Vec<AsrEvent>,
                          committed_segments: &mut Vec<String>,
                          final_override: &mut Option<String>,
                          last_partial: &mut String,
+                         pending_commits: &mut Vec<String>,
+                         pending_partial: &mut Option<String>,
                          injector: &mut SessionInjector,
                          last_ui_emit: &mut Instant,
                          is_finish: bool| {
@@ -483,17 +602,12 @@ fn run_dictation_worker(
                     if seg.is_empty() {
                         continue;
                     }
-                    if matches!(
-                        cfg.streaming_mode,
-                        StreamingMode::Progressive | StreamingMode::Sentence
-                    ) {
-                        let res = injector.lock_committed(&seg);
-                        if !is_finish && res != ApplyResult::WindowSwitched {
-                            let _ = injector.emit_separator_space();
-                        }
-                    }
+                    log::info!("ASR Commit: \"{seg}\"");
+                    pending_commits.push(seg.clone());
+                    *pending_partial = None;
                     committed_segments.push(seg);
                     last_partial.clear();
+                    flush_pending(pending_commits, pending_partial, injector, is_finish);
                 }
                 AsrEvent::ReplaceAll(raw) => {
                     let clean = postprocess_text(&raw, &dictionary, &pp_opts);
@@ -511,11 +625,12 @@ fn run_dictation_worker(
                     let clean = postprocess_text(&joined, &dictionary, &pp_opts);
                     if clean != *last_partial {
                         *last_partial = clean.clone();
-                        if cfg.streaming_mode == StreamingMode::Progressive
-                            && (is_finish || last_ui_emit.elapsed() >= debounce)
-                        {
-                            let _ = injector.apply_open(&clean);
-                            *last_ui_emit = Instant::now();
+                        if cfg.streaming_mode == StreamingMode::Progressive {
+                            *pending_partial = Some(clean);
+                            if is_finish || last_ui_emit.elapsed() >= debounce {
+                                flush_pending(pending_commits, pending_partial, injector, is_finish);
+                                *last_ui_emit = Instant::now();
+                            }
                         }
                     }
                 }
@@ -528,6 +643,10 @@ fn run_dictation_worker(
         if manual_flag.swap(false, Ordering::Relaxed) {
             injector.mark_manual_intervention();
         }
+        // Retry any text deferred while Ctrl/Alt/Win was physically held down.
+        if !pending_commits.is_empty() || pending_partial.is_some() {
+            flush_pending(&mut pending_commits, &mut pending_partial, &mut injector, false);
+        }
         let samples = mic.drain_samples();
         if !samples.is_empty()
             && let Ok(evs) = session.push_audio(&samples)
@@ -537,6 +656,8 @@ fn run_dictation_worker(
                 &mut committed_segments,
                 &mut final_override,
                 &mut last_partial,
+                &mut pending_commits,
+                &mut pending_partial,
                 &mut injector,
                 &mut last_ui_emit,
                 false,
@@ -559,6 +680,8 @@ fn run_dictation_worker(
                 &mut committed_segments,
                 &mut final_override,
                 &mut last_partial,
+                &mut pending_commits,
+                &mut pending_partial,
                 &mut injector,
                 &mut last_ui_emit,
                 true,
@@ -570,10 +693,22 @@ fn run_dictation_worker(
                 &mut committed_segments,
                 &mut final_override,
                 &mut last_partial,
+                &mut pending_commits,
+                &mut pending_partial,
                 &mut injector,
                 &mut last_ui_emit,
                 true,
             );
+        }
+        // Wait briefly (up to 150ms) for Ctrl/Alt release after push-to-talk so deferred text flushes cleanly!
+        let wait_start = Instant::now();
+        while (!pending_commits.is_empty() || pending_partial.is_some())
+            && wait_start.elapsed() < Duration::from_millis(250)
+        {
+            flush_pending(&mut pending_commits, &mut pending_partial, &mut injector, true);
+            if !pending_commits.is_empty() || pending_partial.is_some() {
+                thread::sleep(Duration::from_millis(15));
+            }
         }
     }
 
@@ -588,6 +723,15 @@ fn run_dictation_worker(
 
     let duration_ms = t_start.elapsed().as_millis() as u64;
     let needs_recovery = injector.window_switched || injector.injection_failed;
+    log::info!(
+        "Session finished: duration={}ms cancelled={} switched={} inj_failed={} chars={} text=\"{}\"",
+        duration_ms,
+        cancelled,
+        injector.window_switched,
+        injector.injection_failed,
+        final_text.chars().count(),
+        final_text
+    );
 
     if !final_text.is_empty() && !cfg.private_mode {
         if let Ok(store) = storage.lock() {
@@ -606,4 +750,35 @@ fn run_dictation_worker(
             );
         }
     }
+}
+
+fn run_diagnostics() {
+    println!("=== RoyoVoz v{} — Diagnóstico del PC ===", env!("CARGO_PKG_VERSION"));
+    let cfg = AppConfig::load();
+    println!("Config: engine={} lang={} hotkey={}", cfg.engine, cfg.language, cfg.hotkey.display_label());
+    let mics = royovoz_core::audio::list_microphones();
+    println!("Micrófonos detectados ({}): {:?}", mics.len(), mics);
+    let levels = Arc::new(AudioLevels::default());
+    match MicCapture::start(cfg.microphone.as_deref(), Arc::clone(&levels)) {
+        Ok(mic) => {
+            println!("Micrófono abierto: '{}' ({} Hz)", mic.device_name, mic.input_sample_rate);
+            thread::sleep(Duration::from_millis(800));
+            let samples = mic.drain_samples();
+            let peak = samples.iter().fold(0.0f32, |m, s| m.max(s.abs()));
+            let rms = if samples.is_empty() {
+                0.0
+            } else {
+                (samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32).sqrt()
+            };
+            println!("Audio 800ms: {} muestras (16kHz), peak={:.4}, rms={:.4}", samples.len(), peak, rms);
+            mic.stop();
+        }
+        Err(e) => println!("ERROR abriendo micrófono: {e:#}"),
+    }
+    let rect = royovoz_win::pill_rect_for_window(0, 30.0, 5.2, 2.6);
+    println!("Pill rect en monitor activo: {:?}", rect);
+    let mm = ModelManager::new(cfg.resolved_models_dir());
+    let st = mm.status();
+    println!("Modelos: dir={} ready={} total={:.2} MiB", st.dir.display(), st.ready(), st.total_bytes() as f64 / (1024.0 * 1024.0));
+    println!("Log: {}", AppConfig::local_data_dir().join("royovoz.log").display());
 }

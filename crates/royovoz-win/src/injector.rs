@@ -12,6 +12,8 @@ pub enum ApplyResult {
     Applied,
     /// Nothing needed to change.
     NoChange,
+    /// Ctrl/Alt/Win is physically held down (e.g., push-to-talk); defer keystrokes so they never trigger shortcuts!
+    DeferredModifiers,
     /// User switched to another window — no keystrokes sent! Caller should flag recovery.
     WindowSwitched,
     /// SendInput failed (e.g., UIPI privilege mismatch on elevated window).
@@ -77,6 +79,9 @@ impl SessionInjector {
         if self.window_switched {
             return ApplyResult::WindowSwitched;
         }
+        if crate::HotkeyListener::are_shortcut_modifiers_down() {
+            return ApplyResult::DeferredModifiers;
+        }
         if !is_foreground(self.target_hwnd) {
             self.window_switched = true;
             return ApplyResult::WindowSwitched;
@@ -93,6 +98,9 @@ impl SessionInjector {
     pub fn apply_open(&mut self, desired_raw: &str) -> ApplyResult {
         if self.window_switched {
             return ApplyResult::WindowSwitched;
+        }
+        if crate::HotkeyListener::are_shortcut_modifiers_down() {
+            return ApplyResult::DeferredModifiers;
         }
         if !is_foreground(self.target_hwnd) {
             self.window_switched = true;

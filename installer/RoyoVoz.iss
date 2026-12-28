@@ -2,7 +2,7 @@
 ; Per-user install (no requiere permisos de administrador)
 
 #define MyAppName "RoyoVoz"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 #define MyAppPublisher "RoyoTech"
 #define MyAppURL "https://github.com/RoyoTech/RoyoVoz"
 #define MyAppExeName "royovoz.exe"
