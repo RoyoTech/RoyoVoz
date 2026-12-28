@@ -12,8 +12,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     DestroyWindow, DispatchMessageW, GetCursorPos, GetMessageW, HICON, MF_CHECKED, MF_SEPARATOR,
     MF_STRING, MF_UNCHECKED, MSG, PostMessageW, PostQuitMessage, RegisterClassW,
     SetForegroundWindow, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_NONOTIFY, TPM_RETURNCMD,
-    TrackPopupMenu, TranslateMessage, WM_APP, WM_CLOSE, WM_DESTROY, WM_LBUTTONDBLCLK,
-    WM_LBUTTONUP, WM_RBUTTONUP, WNDCLASSW,
+    TrackPopupMenu, TranslateMessage, WM_APP, WM_CLOSE, WM_DESTROY, WM_ENDSESSION,
+    WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_QUERYENDSESSION, WM_RBUTTONUP, WNDCLASSW,
 };
 
 const WM_TRAY_CALLBACK: u32 = WM_APP + 42;
@@ -288,7 +288,17 @@ unsafe extern "system" fn tray_wnd_proc(
                 }
                 0
             }
+            WM_QUERYENDSESSION => 1,
+            WM_ENDSESSION => {
+                if wparam != 0 {
+                    emit(TrayAction::Exit);
+                    PostQuitMessage(0);
+                }
+                0
+            }
             WM_CLOSE => {
+                // If closed externally (e.g., Windows Restart Manager during installer upgrade), exit the daemon cleanly.
+                emit(TrayAction::Exit);
                 PostQuitMessage(0);
                 0
             }
