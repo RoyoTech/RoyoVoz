@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Cómo funciona RoyoVoz en 3 pasos sencillos">
+  <defs>
+    <style>
+      .font { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; }
+      .title { font-size: 38px; font-weight: 800; fill: #0B0B0F; letter-spacing: -0.6px; }
+      .subtitle { font-size: 20px; font-weight: 400; fill: #525866; }
+      .card-title { font-size: 24px; font-weight: 700; fill: #0B0B0F; letter-spacing: -0.2px; }
+      .card-body { font-size: 16.5px; font-weight: 400; fill: #454B58; }
+      .key-label { font-size: 16px; font-weight: 700; fill: #0B0B0F; }
+      .badge-num { font-size: 19px; font-weight: 800; fill: #FFFFFF; }
+      .trust-text { font-size: 15.5px; font-weight: 600; fill: #181B22; }
+      .hint-small { font-size: 13px; font-weight: 600; fill: #6B7280; }
+      .bubble-text { font-size: 15.5px; font-weight: 600; fill: #0B0B0F; }
+    </style>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0B0B0F" flood-opacity="0.06"/>
+    </filter>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0B0B0F" flood-opacity="0.14"/>
+    </filter>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8F9FB"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </linearGradient>
+    <linearGradient id="pillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191B22"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#bgGrad)"/>
+
+  <!-- Header: Logo + Title + Subtitle -->
+  <g transform="translate(0, 48)">
+    <!-- RoyoVoz Icon -->
+    <g transform="translate(362, 0)">
+      <rect x="0" y="0" width="56" height="56" rx="15" fill="#0B0B0F" stroke="#D1D5DB" stroke-width="2"/>
+      <rect x="12" y="21" width="4.5" height="14" rx="2.25" fill="#FFFFFF"/>
+      <rect x="19" y="15" width="4.5" height="26" rx="2.25" fill="#FFFFFF"/>
+      <rect x="26" y="10" width="4.5" height="36" rx="2.25" fill="#FFFFFF"/>
+      <rect x="33" y="15" width="4.5" height="26" rx="2.25" fill="#FFFFFF"/>
+      <rect x="40" y="21" width="4.5" height="14" rx="2.25" fill="#FFFFFF"/>
+    </g>
+    <text x="434" y="42" class="font title">RoyoVoz — Hablar es escribir</text>
+    <text x="640" y="84" text-anchor="middle" class="font subtitle">Dicta por voz en cualquier programa de Windows. Fácil, gratis y privado.</text>
+  </g>
+
+  <!-- CARD 1: Instala una vez -->
+  <g transform="translate(64, 178)">
+    <rect x="0" y="0" width="356" height="404" rx="24" fill="#FFFFFF" stroke="#E3E7EE" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <!-- Step badge -->
+    <circle cx="44" cy="44" r="19" fill="#0B0B0F"/>
+    <text x="44" y="51" text-anchor="middle" class="font badge-num">1</text>
+
+    <!-- Illustration Box -->
+    <rect x="28" y="84" width="300" height="172" rx="16" fill="#F4F6FA" stroke="#E5E8EF" stroke-width="1"/>
+    <!-- Installer icon / box -->
+    <g transform="translate(114, 108)">
+      <rect x="0" y="0" width="128" height="96" rx="18" fill="#FFFFFF" stroke="#D5DAE3" stroke-width="1.5" filter="url(#softShadow)"/>
+      <!-- App icon inside window -->
+      <rect x="42" y="16" width="44" height="44" rx="12" fill="#0B0B0F"/>
+      <rect x="51" y="33" width="3.4" height="10" rx="1.7" fill="#FFFFFF"/>
+      <rect x="57" y="28" width="3.4" height="20" rx="1.7" fill="#FFFFFF"/>
+      <rect x="63" y="24" width="3.4" height="28" rx="1.7" fill="#FFFFFF"/>
+      <rect x="69" y="28" width="3.4" height="20" rx="1.7" fill="#FFFFFF"/>
+      <rect x="75" y="33" width="3.4" height="10" rx="1.7" fill="#FFFFFF"/>
+      <!-- Progress bar done -->
+      <rect x="22" y="72" width="84" height="8" rx="4" fill="#E5E7EB"/>
+      <rect x="22" y="72" width="84" height="8" rx="4" fill="#16A34A"/>
+      <!-- Green checkmark badge -->
+      <circle cx="122" cy="8" r="16" fill="#16A34A" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M115 8 L120 13 L129 3" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="178" y="238" text-anchor="middle" class="font hint-small">Todo incluido · sin descargas extra</text>
+
+    <!-- Text -->
+    <text x="178" y="294" text-anchor="middle" class="font card-title">Instala una vez</text>
+    <text x="178" y="328" text-anchor="middle" class="font card-body">Descarga el instalador y pulsa</text>
+    <text x="178" y="352" text-anchor="middle" class="font card-body">Siguiente → Instalar. Queda siempre</text>
+    <text x="178" y="376" text-anchor="middle" class="font card-body">listo junto al reloj de Windows.</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <g transform="translate(425, 362)">
+    <path d="M4 18 L24 18 M17 10 L25 18 L17 26" fill="none" stroke="#0B0B0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- CARD 2: Pulsa Ctrl + Espacio -->
+  <g transform="translate(462, 178)">
+    <rect x="0" y="0" width="356" height="404" rx="24" fill="#FFFFFF" stroke="#E3E7EE" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <!-- Step badge -->
+    <circle cx="44" cy="44" r="19" fill="#0B0B0F"/>
+    <text x="44" y="51" text-anchor="middle" class="font badge-num">2</text>
+
+    <!-- Illustration Box -->
+    <rect x="28" y="84" width="300" height="172" rx="16" fill="#F4F6FA" stroke="#E5E8EF" stroke-width="1"/>
+    <!-- Keycaps Ctrl + Espacio -->
+    <g transform="translate(64, 108)">
+      <!-- Ctrl key -->
+      <rect x="0" y="0" width="84" height="50" rx="11" fill="#FFFFFF" stroke="#CBD2DE" stroke-width="2" filter="url(#softShadow)"/>
+      <rect x="2" y="2" width="80" height="42" rx="9" fill="#FFFFFF"/>
+      <text x="42" y="30" text-anchor="middle" class="font key-label">Ctrl</text>
+      <!-- Plus sign -->
+      <text x="103" y="31" text-anchor="middle" class="font" style="font-size:22px;font-weight:700;fill:#6B7280">+</text>
+      <!-- Espacio key -->
+      <rect x="122" y="0" width="106" height="50" rx="11" fill="#FFFFFF" stroke="#CBD2DE" stroke-width="2" filter="url(#softShadow)"/>
+      <rect x="124" y="2" width="102" height="42" rx="9" fill="#FFFFFF"/>
+      <text x="175" y="30" text-anchor="middle" class="font key-label">Espacio</text>
+    </g>
+
+    <!-- Subtle taskbar + floating black pill indicator -->
+    <g transform="translate(50, 182)">
+      <!-- Floating black capsule pill with real-looking white wave bars -->
+      <rect x="52" y="0" width="152" height="32" rx="16" fill="url(#pillGrad)" stroke="#3F4452" stroke-width="1.2" filter="url(#softShadow)"/>
+      <rect x="82" y="13" width="4" height="6" rx="2" fill="#FFFFFF" opacity="0.75"/>
+      <rect x="92" y="10" width="4" height="12" rx="2" fill="#FFFFFF" opacity="0.88"/>
+      <rect x="102" y="7" width="4" height="18" rx="2" fill="#FFFFFF"/>
+      <rect x="112" y="11" width="4" height="10" rx="2" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="122" y="6" width="4" height="20" rx="2" fill="#FFFFFF"/>
+      <rect x="132" y="9" width="4" height="14" rx="2" fill="#FFFFFF" opacity="0.95"/>
+      <rect x="142" y="5" width="4" height="22" rx="2" fill="#FFFFFF"/>
+      <rect x="152" y="10" width="4" height="12" rx="2" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="162" y="12" width="4" height="8" rx="2" fill="#FFFFFF" opacity="0.8"/>
+      <rect x="172" y="13.5" width="4" height="5" rx="2" fill="#FFFFFF" opacity="0.7"/>
+      <!-- Taskbar line underneath -->
+      <rect x="0" y="42" width="256" height="16" rx="5" fill="#DCE1EA"/>
+      <rect x="98" y="46" width="10" height="8" rx="2" fill="#9CA3AF"/>
+      <rect x="114" y="46" width="10" height="8" rx="2" fill="#9CA3AF"/>
+      <rect x="130" y="46" width="10" height="8" rx="2" fill="#0B0B0F"/>
+      <rect x="146" y="46" width="10" height="8" rx="2" fill="#9CA3AF"/>
+    </g>
+
+    <!-- Text -->
+    <text x="178" y="294" text-anchor="middle" class="font card-title">Pulsa Ctrl + Espacio</text>
+    <text x="178" y="328" text-anchor="middle" class="font card-body">Toque corto para hablar sin apretar,</text>
+    <text x="178" y="352" text-anchor="middle" class="font card-body">o mantén pulsado mientras hablas.</text>
+    <text x="178" y="376" text-anchor="middle" class="font card-body">Verás la barrita negra con ondas.</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <g transform="translate(823, 362)">
+    <path d="M4 18 L24 18 M17 10 L25 18 L17 26" fill="none" stroke="#0B0B0F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- CARD 3: Habla y se escribe solo -->
+  <g transform="translate(860, 178)">
+    <rect x="0" y="0" width="356" height="404" rx="24" fill="#FFFFFF" stroke="#E3E7EE" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <!-- Step badge -->
+    <circle cx="44" cy="44" r="19" fill="#0B0B0F"/>
+    <text x="44" y="51" text-anchor="middle" class="font badge-num">3</text>
+
+    <!-- Illustration Box -->
+    <rect x="28" y="84" width="300" height="172" rx="16" fill="#F4F6FA" stroke="#E5E8EF" stroke-width="1"/>
+    <!-- Chat / document window -->
+    <g transform="translate(52, 106)">
+      <rect x="0" y="0" width="252" height="126" rx="14" fill="#FFFFFF" stroke="#D5DAE3" stroke-width="1.5" filter="url(#softShadow)"/>
+      <!-- Window dots -->
+      <circle cx="18" cy="18" r="4" fill="#E5E7EB"/>
+      <circle cx="32" cy="18" r="4" fill="#E5E7EB"/>
+      <circle cx="46" cy="18" r="4" fill="#E5E7EB"/>
+      <line x1="0" y1="34" x2="252" y2="34" stroke="#F0F2F5" stroke-width="1.5"/>
+      <!-- Typed message preview -->
+      <rect x="18" y="48" width="216" height="40" rx="10" fill="#F2F4F8"/>
+      <text x="30" y="73" class="font bubble-text">Hola, ¿cómo estás hoy?</text>
+      <!-- Blinking cursor line -->
+      <rect x="206" y="58" width="2.2" height="20" rx="1" fill="#0B0B0F"/>
+      <!-- Tiny voice -> text badges -->
+      <text x="126" y="110" text-anchor="middle" class="font hint-small">WhatsApp · Word · Correo · Web</text>
+    </g>
+
+    <!-- Text -->
+    <text x="178" y="294" text-anchor="middle" class="font card-title">Habla y se escribe solo</text>
+    <text x="178" y="328" text-anchor="middle" class="font card-body">Tus palabras aparecen al instante</text>
+    <text x="178" y="352" text-anchor="middle" class="font card-body">donde tengas el cursor. Nunca envía</text>
+    <text x="178" y="376" text-anchor="middle" class="font card-body">mensajes solo. Pulsa Esc para parar.</text>
+  </g>
+
+  <!-- Bottom Trust Badges -->
+  <g transform="translate(0, 622)">
+    <!-- Pill 1 -->
+    <g transform="translate(168, 0)">
+      <rect x="0" y="0" width="318" height="48" rx="24" fill="#FFFFFF" stroke="#DCE1EA" stroke-width="1.5"/>
+      <circle cx="28" cy="24" r="10" fill="#0B0B0F"/>
+      <rect x="24" y="23" width="8" height="6" rx="1.5" fill="#FFFFFF"/>
+      <path d="M25.5 23 v-2 a2.5 2.5 0 0 1 5 0 v2" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+      <text x="48" y="29" class="font trust-text">100% privado · no sale de tu PC</text>
+    </g>
+    <!-- Pill 2 -->
+    <g transform="translate(508, 0)">
+      <rect x="0" y="0" width="242" height="48" rx="24" fill="#FFFFFF" stroke="#DCE1EA" stroke-width="1.5"/>
+      <circle cx="28" cy="24" r="10" fill="#16A34A"/>
+      <path d="M23 24 L26.5 27.5 L33 20.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="48" y="29" class="font trust-text">Funciona sin Internet</text>
+    </g>
+    <!-- Pill 3 -->
+    <g transform="translate(772, 0)">
+      <rect x="0" y="0" width="318" height="48" rx="24" fill="#FFFFFF" stroke="#DCE1EA" stroke-width="1.5"/>
+      <circle cx="28" cy="24" r="10" fill="#0B0B0F"/>
+      <path d="M28 19 L29.6 22.4 L33.2 22.8 L30.5 25.3 L31.2 29 L28 27.2 L24.8 29 L25.5 25.3 L22.8 22.8 L26.4 22.4 Z" fill="#FFFFFF"/>
+      <text x="48" y="29" class="font trust-text">Gratis para siempre · sin pagos</text>
+    </g>
+  </g>
+</svg>

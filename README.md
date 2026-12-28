@@ -11,6 +11,10 @@ RoyoVoz es una aplicación nativa para **Windows 11**, ligera, privada, gratuita
 
 Una alternativa abierta y respetuosa de tu privacidad frente a Wispr Flow y sustancialmente mejor que `Windows + H`.
 
+<p align="center">
+  <img src="docs/royovoz-como-funciona.png" alt="Cómo funciona RoyoVoz en 3 pasos sencillos: instala una vez, pulsa Ctrl + Espacio, habla y se escribe solo" width="100%" />
+</p>
+
 ---
 
 ## Características principales
