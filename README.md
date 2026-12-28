@@ -6,6 +6,11 @@ RoyoVoz es una aplicación nativa para **Windows 11**, ligera, privada, gratuita
 
 Una alternativa abierta y respetuosa de tu privacidad frente a Wispr Flow y sustancialmente mejor que `Windows + H`.
 
+> ### Descarga directa (Windows 10/11 x64)
+> - **[Descargar instalador (`RoyoVoz-Setup-x64-v0.1.0.exe`, 7,49 MB)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe)** — recomendado, no requiere permisos de administrador
+> - **[Descargar binario portable (`royovoz.exe`, 16,24 MB)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/royovoz.exe)**
+> - [Verificación SHA-256 (`SHA256SUMS.txt`)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/SHA256SUMS.txt) · [Todas las versiones (Releases)](https://github.com/RoyoTech/RoyoVoz/releases/latest)
+
 ---
 
 ## Características principales
@@ -44,7 +49,7 @@ Una alternativa abierta y respetuosa de tu privacidad frente a Wispr Flow y sust
 
 ## Instalación
 
-1. Descarga `RoyoVoz-Setup-x64-v0.1.0.exe` desde **Releases** (o compílalo tú mismo).
+1. Descarga [`RoyoVoz-Setup-x64-v0.1.0.exe`](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe) (o revisa la [última versión en Releases](https://github.com/RoyoTech/RoyoVoz/releases/latest)).
 2. Ejecuta el instalador (no requiere permisos de administrador).
 3. En el primer arranque, RoyoVoz abrirá la pestaña **Modelos** para descargar los pesos locales de TinyASR (~35 MiB desde HuggingFace). También puedes descargarlos desde CLI:
 
