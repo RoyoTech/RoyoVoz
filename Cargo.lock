@@ -1968,7 +1968,7 @@ dependencies = [
 
 [[package]]
 name = "royovoz-app"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "arboard",
@@ -1985,7 +1985,7 @@ dependencies = [
 
 [[package]]
 name = "royovoz-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2003,7 +2003,7 @@ dependencies = [
 
 [[package]]
 name = "royovoz-win"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "log",

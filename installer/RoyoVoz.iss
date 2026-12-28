@@ -3,7 +3,7 @@
 ; No requiere permisos de administrador ni descargas adicionales.
 
 #define MyAppName "RoyoVoz"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.2.1"
 #define MyAppPublisher "RoyoTech"
 #define MyAppURL "https://github.com/RoyoTech/RoyoVoz"
 #define MyAppExeName "royovoz.exe"
