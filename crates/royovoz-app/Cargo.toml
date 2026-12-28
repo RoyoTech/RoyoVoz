@@ -1,0 +1,23 @@
+[package]
+name = "royovoz-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "RoyoVoz native Windows voice-to-text application."
+
+[[bin]]
+name = "royovoz"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+arboard.workspace = true
+chrono.workspace = true
+eframe.workspace = true
+egui.workspace = true
+log.workspace = true
+royovoz-core = { path = "../royovoz-core" }
+royovoz-win = { path = "../royovoz-win" }
+serde_json.workspace = true
+windows-sys.workspace = true

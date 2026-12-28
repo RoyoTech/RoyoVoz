@@ -1,0 +1,27 @@
+[package]
+name = "royovoz-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Core traits, storage, audio pipeline, post-processing, and swappable ASR engines for RoyoVoz."
+
+[features]
+default = ["engine-tinyasr"]
+engine-tinyasr = ["dep:tinyasr"]
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+cpal.workspace = true
+dirs.workspace = true
+flate2.workspace = true
+log.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tinyasr = { workspace = true, optional = true }
+ureq.workspace = true
+
+[dev-dependencies]

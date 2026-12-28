@@ -1,0 +1,13 @@
+[package]
+name = "royovoz-win"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Native Windows 11 integration for RoyoVoz (hotkey hook, safe injector, layered pill overlay, tray, sounds, autostart, IPC)."
+
+[dependencies]
+anyhow.workspace = true
+log.workspace = true
+royovoz-core = { path = "../royovoz-core" }
+windows-sys.workspace = true

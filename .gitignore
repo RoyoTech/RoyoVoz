@@ -1,0 +1,46 @@
+# Build outputs
+/target/
+/dist/
+*.exe
+*.pdb
+*.lib
+*.dll
+*.exp
+
+# Local ASR models (downloaded at runtime or by setup script)
+/models/
+*.tzf
+*.tzf.gz
+*.onnx
+*.onnx.gz
+*.tpar
+*.tpar.gz
+*.bin.gz
+
+# User data & private history (NEVER commit!)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+config.json
+history_export_*.json
+history_export_*.csv
+history_export_*.txt
+*.wav
+*.pcm
+*.log
+
+# Secrets & environment
+.env
+.env.*
+.credentials/
+*.pem
+*.key
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
