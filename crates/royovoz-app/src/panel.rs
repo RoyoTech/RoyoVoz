@@ -439,7 +439,7 @@ impl PanelApp {
                     .hint_text("Cómo suena / variante (ej. open code)")
                     .desired_width(210.0),
             );
-            ui.label("→");
+            ui.label("->");
             ui.add(
                 egui::TextEdit::singleline(&mut self.new_replacement)
                     .hint_text("Texto exacto (ej. OpenCode)")
@@ -482,7 +482,7 @@ impl PanelApp {
                         self.reload_signal.notify();
                     }
                     ui.label(egui::RichText::new(&d.spoken).weak());
-                    ui.label("→");
+                    ui.label("->");
                     ui.label(egui::RichText::new(&d.replacement).strong().color(egui::Color32::WHITE));
                     if !d.notes.is_empty() {
                         ui.label(egui::RichText::new(format!("({})", d.notes)).weak().small());

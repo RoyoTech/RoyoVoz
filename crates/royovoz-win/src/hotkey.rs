@@ -2,6 +2,7 @@ use royovoz_core::HotkeySpec;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::thread;
+use std::time::Instant;
 use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::System::Threading::GetCurrentThreadId;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
@@ -12,10 +13,10 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, DispatchMessageW, GetMessageW, HHOOK, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG,
     PostThreadMessageW, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL,
-    WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN, WM_SYSKEYUP,
+    WM_APP, WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
-use std::time::Instant;
+const WM_REINSTALL_HOOK: u32 = WM_APP + 99;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HotkeyEvent {
@@ -32,7 +33,8 @@ struct HookShared {
     listening: AtomicBool,
     combo_active: AtomicBool,
     suppress_trigger_up: AtomicBool,
-    // Track physical modifier states directly inside WH_KEYBOARD_LL (zero GetAsyncKeyState race!).
+    // Hint flags only — always reconciled with GetAsyncKeyState so missed WM_KEYUP
+    // (Win+L, Ctrl+Alt+Del, UAC, sleep/resume) can NEVER jam Ctrl+Space permanently!
     lctrl: AtomicBool,
     rctrl: AtomicBool,
     lalt: AtomicBool,
@@ -75,8 +77,12 @@ impl HotkeyListener {
             .name("royovoz-hotkey".to_string())
             .spawn(move || unsafe {
                 let tid = GetCurrentThreadId();
-                let hook: HHOOK =
-                    SetWindowsHookExW(WH_KEYBOARD_LL, Some(ll_keyboard_proc), core::ptr::null_mut(), 0);
+                let mut hook: HHOOK = SetWindowsHookExW(
+                    WH_KEYBOARD_LL,
+                    Some(ll_keyboard_proc),
+                    core::ptr::null_mut(),
+                    0,
+                );
                 if hook.is_null() {
                     let _ = tid_tx.send(Err("SetWindowsHookExW(WH_KEYBOARD_LL) failed".into()));
                     return;
@@ -86,10 +92,29 @@ impl HotkeyListener {
 
                 let mut msg: MSG = core::mem::zeroed();
                 while GetMessageW(&mut msg, core::ptr::null_mut(), 0, 0) > 0 {
+                    if msg.message == WM_REINSTALL_HOOK {
+                        if !hook.is_null() {
+                            UnhookWindowsHookEx(hook);
+                        }
+                        if let Some(s) = HOOK_STATE.get() {
+                            reset_modifier_state(s);
+                            s.combo_active.store(false, Ordering::Relaxed);
+                            s.suppress_trigger_up.store(false, Ordering::Relaxed);
+                        }
+                        hook = SetWindowsHookExW(
+                            WH_KEYBOARD_LL,
+                            Some(ll_keyboard_proc),
+                            core::ptr::null_mut(),
+                            0,
+                        );
+                        continue;
+                    }
                     TranslateMessage(&msg);
                     DispatchMessageW(&msg);
                 }
-                UnhookWindowsHookEx(hook);
+                if !hook.is_null() {
+                    UnhookWindowsHookEx(hook);
+                }
             })?;
 
         let thread_id = tid_rx
@@ -114,19 +139,17 @@ impl HotkeyListener {
         }
     }
 
-    /// True if Ctrl, Alt, or Win are physically held down right now (defer SendInput while held!).
-    pub fn are_shortcut_modifiers_down() -> bool {
-        if let Some(s) = HOOK_STATE.get() {
-            if s.lctrl.load(Ordering::Relaxed)
-                || s.rctrl.load(Ordering::Relaxed)
-                || s.lalt.load(Ordering::Relaxed)
-                || s.ralt.load(Ordering::Relaxed)
-                || s.lwin.load(Ordering::Relaxed)
-                || s.rwin.load(Ordering::Relaxed)
-            {
-                return true;
-            }
+    /// Reinstalls the low-level keyboard hook cleanly and clears any stale modifier flags
+    /// (recovers automatically if Windows evicted the hook after sleep/UAC/lock-screen/timeout).
+    pub fn reinstall_hook(&self) {
+        unsafe {
+            PostThreadMessageW(self.thread_id, WM_REINSTALL_HOOK, 0, 0);
         }
+    }
+
+    /// True if Ctrl, Alt, or Win are physically held down right now (defer SendInput while held!).
+    /// Uses `GetAsyncKeyState` directly so a missed `WM_KEYUP` can never freeze output forever.
+    pub fn are_shortcut_modifiers_down() -> bool {
         is_vk_down(VK_CONTROL)
             || is_vk_down(VK_LCONTROL)
             || is_vk_down(VK_RCONTROL)
@@ -151,6 +174,17 @@ impl Drop for HotkeyListener {
 
 fn is_vk_down(vk: u16) -> bool {
     unsafe { (GetAsyncKeyState(vk as i32) as u16 & 0x8000) != 0 }
+}
+
+fn reset_modifier_state(shared: &HookShared) {
+    shared.lctrl.store(false, Ordering::Relaxed);
+    shared.rctrl.store(false, Ordering::Relaxed);
+    shared.lalt.store(false, Ordering::Relaxed);
+    shared.ralt.store(false, Ordering::Relaxed);
+    shared.lshift.store(false, Ordering::Relaxed);
+    shared.rshift.store(false, Ordering::Relaxed);
+    shared.lwin.store(false, Ordering::Relaxed);
+    shared.rwin.store(false, Ordering::Relaxed);
 }
 
 fn update_modifier_state(shared: &HookShared, vk: u32, is_down: bool) {
@@ -196,26 +230,37 @@ fn is_modifier_vk(vk: u32) -> bool {
     )
 }
 
+/// Checks modifiers using `GetAsyncKeyState` as ground truth so a missed `WM_KEYUP`
+/// (from Win+L, UAC, Ctrl+Alt+Del, or sleep/resume) can NEVER leave a modifier stuck.
 fn modifiers_match(shared: &HookShared, spec: &HotkeySpec) -> bool {
-    let ctrl = shared.lctrl.load(Ordering::Relaxed)
-        || shared.rctrl.load(Ordering::Relaxed)
-        || is_vk_down(VK_CONTROL)
-        || is_vk_down(VK_LCONTROL)
-        || is_vk_down(VK_RCONTROL);
-    let alt = shared.lalt.load(Ordering::Relaxed)
-        || shared.ralt.load(Ordering::Relaxed)
-        || is_vk_down(VK_MENU)
-        || is_vk_down(VK_LMENU)
-        || is_vk_down(VK_RMENU);
-    let shift = shared.lshift.load(Ordering::Relaxed)
-        || shared.rshift.load(Ordering::Relaxed)
-        || is_vk_down(VK_SHIFT)
-        || is_vk_down(VK_LSHIFT)
-        || is_vk_down(VK_RSHIFT);
-    let win = shared.lwin.load(Ordering::Relaxed)
-        || shared.rwin.load(Ordering::Relaxed)
-        || is_vk_down(VK_LWIN)
-        || is_vk_down(VK_RWIN);
+    let real_ctrl = is_vk_down(VK_CONTROL) || is_vk_down(VK_LCONTROL) || is_vk_down(VK_RCONTROL);
+    let real_alt = is_vk_down(VK_MENU) || is_vk_down(VK_LMENU) || is_vk_down(VK_RMENU);
+    let real_shift = is_vk_down(VK_SHIFT) || is_vk_down(VK_LSHIFT) || is_vk_down(VK_RSHIFT);
+    let real_win = is_vk_down(VK_LWIN) || is_vk_down(VK_RWIN);
+
+    // Self-heal stale tracked flags immediately if OS reports the modifier is physically UP.
+    if !real_ctrl {
+        shared.lctrl.store(false, Ordering::Relaxed);
+        shared.rctrl.store(false, Ordering::Relaxed);
+    }
+    if !real_alt {
+        shared.lalt.store(false, Ordering::Relaxed);
+        shared.ralt.store(false, Ordering::Relaxed);
+    }
+    if !real_shift {
+        shared.lshift.store(false, Ordering::Relaxed);
+        shared.rshift.store(false, Ordering::Relaxed);
+    }
+    if !real_win {
+        shared.lwin.store(false, Ordering::Relaxed);
+        shared.rwin.store(false, Ordering::Relaxed);
+    }
+
+    let ctrl = real_ctrl || shared.lctrl.load(Ordering::Relaxed) || shared.rctrl.load(Ordering::Relaxed);
+    let alt = real_alt || shared.lalt.load(Ordering::Relaxed) || shared.ralt.load(Ordering::Relaxed);
+    let shift = real_shift || shared.lshift.load(Ordering::Relaxed) || shared.rshift.load(Ordering::Relaxed);
+    let win = real_win || shared.lwin.load(Ordering::Relaxed) || shared.rwin.load(Ordering::Relaxed);
+
     ctrl == spec.ctrl && alt == spec.alt && shift == spec.shift && win == spec.win
 }
 
@@ -244,12 +289,16 @@ fn is_intervention_key(vk: u32) -> bool {
     matches!(vk, 0x20 | 0x30..=0x39 | 0x41..=0x5A | 0x60..=0x6F | 0xBA..=0xE2)
 }
 
+#[inline]
 fn send_event(shared: &HookShared, ev: HotkeyEvent) {
-    if let Ok(tx) = shared.tx.lock() {
+    if let Ok(tx) = shared.tx.try_lock() {
         let _ = tx.send(ev);
     }
 }
 
+/// Low-level keyboard hook callback.
+/// CRITICAL: ZERO disk I/O, ZERO logging, ZERO blocking locks inside this function!
+/// Windows silently evicts any `WH_KEYBOARD_LL` hook that exceeds `LowLevelHooksTimeout` (~200-300 ms).
 unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     unsafe {
         if code < 0 || lparam == 0 {
@@ -272,14 +321,13 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
             update_modifier_state(shared, vk, is_down);
         }
 
-        let spec = match shared.spec.lock() {
+        let spec = match shared.spec.try_lock() {
             Ok(g) => g.clone(),
             Err(_) => return CallNextHookEx(core::ptr::null_mut(), code, wparam, lparam),
         };
 
         if is_down && vk == VK_ESCAPE as u32 && shared.listening.load(Ordering::Relaxed) {
             shared.combo_active.store(false, Ordering::Relaxed);
-            log::info!("Esc pressed -> CancelEsc");
             send_event(shared, HotkeyEvent::CancelEsc(Instant::now()));
             return 1;
         }
@@ -292,13 +340,11 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
                 if modifiers_match(shared, &spec) {
                     shared.combo_active.store(true, Ordering::Relaxed);
                     shared.suppress_trigger_up.store(true, Ordering::Relaxed);
-                    log::info!("Hotkey DOWN ({})", spec.display_label());
                     send_event(shared, HotkeyEvent::Down(Instant::now()));
                     return 1;
                 }
             } else if is_up && shared.suppress_trigger_up.swap(false, Ordering::Relaxed) {
                 if shared.combo_active.swap(false, Ordering::Relaxed) {
-                    log::info!("Hotkey UP (trigger key)");
                     send_event(shared, HotkeyEvent::Up(Instant::now()));
                 }
                 return 1;
@@ -313,7 +359,6 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
                     || (spec.win && matches!(vk as u16, VK_LWIN | VK_RWIN));
             if released_needed_mod {
                 shared.combo_active.store(false, Ordering::Relaxed);
-                log::info!("Hotkey UP (modifier released)");
                 send_event(shared, HotkeyEvent::Up(Instant::now()));
             }
         }

@@ -249,6 +249,7 @@ fn run_daemon() -> Result<()> {
     let mut controller = DictationController::new(cfg.tap_threshold_ms);
     let mut active: Option<ActiveSession> = None;
     let cancelled_flag = Arc::new(AtomicBool::new(false));
+    let mut last_hook_refresh = Instant::now();
 
     let stop_active_session = |active_opt: &mut Option<ActiveSession>,
                                cancelled: bool,
@@ -284,6 +285,8 @@ fn run_daemon() -> Result<()> {
                 || engine.is_none();
 
             hotkey.update_spec(new_cfg.hotkey.clone());
+            hotkey.reinstall_hook();
+            last_hook_refresh = Instant::now();
             controller.set_tap_threshold_ms(new_cfg.tap_threshold_ms);
             cfg = new_cfg;
 
@@ -294,10 +297,13 @@ fn run_daemon() -> Result<()> {
             tray.update_state(build_tray_state(&cfg, active.is_some(), hint));
         }
 
-        // 2. Process hotkey events using exact physical hook timestamps
+        // 2. Process hotkey events using exact physical hook timestamps (logging happens HERE, never in the hook!)
         while let Ok(ev) = hk_rx.try_recv() {
             let action = match ev {
-                HotkeyEvent::Down(at) => controller.handle(TriggerEvent::HotkeyDown, at),
+                HotkeyEvent::Down(at) => {
+                    log::info!("Hotkey DOWN ({})", cfg.hotkey.display_label());
+                    controller.handle(TriggerEvent::HotkeyDown, at)
+                }
                 HotkeyEvent::Up(at) => {
                     let act = controller.handle(TriggerEvent::HotkeyUp, at);
                     log::info!(
@@ -307,7 +313,10 @@ fn run_daemon() -> Result<()> {
                     );
                     act
                 }
-                HotkeyEvent::CancelEsc(at) => controller.handle(TriggerEvent::CancelEsc, at),
+                HotkeyEvent::CancelEsc(at) => {
+                    log::info!("Esc pressed -> CancelEsc");
+                    controller.handle(TriggerEvent::CancelEsc, at)
+                }
                 HotkeyEvent::ManualKeyIntervention => {
                     if let Some(ref sess) = active {
                         sess.manual_flag.store(true, Ordering::Relaxed);
@@ -411,6 +420,12 @@ fn run_daemon() -> Result<()> {
 
         // 4. Advance tap-vs-hold gesture clock
         let _ = controller.handle(TriggerEvent::Tick, Instant::now());
+        // 5. Self-healing watchdog: silently refresh WH_KEYBOARD_LL every 60s when idle so Windows
+        // can never leave RoyoVoz deaf after lock-screen, UAC, sleep/resume, or timeout eviction.
+        if active.is_none() && last_hook_refresh.elapsed() >= Duration::from_secs(60) {
+            hotkey.reinstall_hook();
+            last_hook_refresh = Instant::now();
+        }
         thread::sleep(Duration::from_millis(12));
     }
 }
