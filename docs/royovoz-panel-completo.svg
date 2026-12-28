@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-label="Panel completo de RoyoVoz: Historial, Diccionario, Configuración y Modelos">
+  <defs>
+    <style>
+      .f { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; }
+      .h1 { font-size: 32px; font-weight: 800; fill: #0B0B0F; letter-spacing: -0.5px; }
+      .sub { font-size: 17px; font-weight: 400; fill: #525866; }
+      .win-title { font-size: 11px; font-weight: 500; fill: #D4D4DC; }
+      .app-name { font-size: 16px; font-weight: 700; fill: #FFFFFF; }
+      .app-tag { font-size: 11px; font-weight: 400; fill: #8E92A4; }
+      .hotkey { font-size: 10px; font-weight: 600; fill: #C8CBD6; }
+      .tab-on { font-size: 11.5px; font-weight: 700; fill: #0A0A0C; }
+      .tab-off { font-size: 11.5px; font-weight: 600; fill: #C9CCD8; }
+      .btn { font-size: 10.5px; font-weight: 600; fill: #E4E6EE; }
+      .meta { font-size: 9.5px; font-weight: 400; fill: #8C90A0; }
+      .body { font-size: 11.5px; font-weight: 400; fill: #F2F2F6; }
+      .muted { font-size: 11px; font-weight: 400; fill: #9A9EAE; }
+      .sec { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .lbl { font-size: 11px; font-weight: 500; fill: #D8DAE4; }
+      .val { font-size: 11px; font-weight: 600; fill: #FFFFFF; }
+      .ok { font-size: 10.5px; font-weight: 700; fill: #82E696; }
+      .badge-pin { font-size: 9px; font-weight: 700; fill: #FFDC78; }
+      .badge-rec { font-size: 9px; font-weight: 700; fill: #FFA55A; }
+      .caption-title { font-size: 15px; font-weight: 700; fill: #0B0B0F; }
+      .caption-sub { font-size: 12.5px; font-weight: 400; fill: #525866; }
+    </style>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6F8FB"/>
+      <stop offset="100%" stop-color="#EAEFF5"/>
+    </linearGradient>
+    <filter id="winShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0B0B0F" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="860" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="640" y="52" text-anchor="middle" class="f h1">Mucho más que Ctrl + Espacio</text>
+  <text x="640" y="80" text-anchor="middle" class="f sub">Un panel simple y oscuro con todo lo que necesitas: historial, diccionario, configuración y modelos locales.</text>
+
+  <!-- ==================== PANEL 1: HISTORIAL ==================== -->
+  <g transform="translate(48, 110)">
+    <g filter="url(#winShadow)">
+      <rect width="572" height="316" rx="14" fill="#0D0D10" stroke="#262730" stroke-width="1.2"/>
+      <!-- Title bar -->
+      <rect width="572" height="28" rx="14" fill="#17171C"/>
+      <rect y="14" width="572" height="14" fill="#17171C"/>
+      <rect x="12" y="6" width="16" height="16" rx="4" fill="#0B0B0F" stroke="#8C90A0" stroke-width="0.9"/>
+      <rect x="16" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <rect x="19" y="10" width="1.5" height="8" rx="0.7" fill="#fff"/>
+      <rect x="22" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <text x="35" y="18" class="f win-title">RoyoVoz — Dictado por voz</text>
+      <text x="518" y="18" class="f win-title">—   □   ×</text>
+
+      <!-- App header -->
+      <text x="16" y="52" class="f app-name">RoyoVoz</text>
+      <text x="88" y="52" class="f app-tag">hablar es escribir</text>
+      <text x="556" y="51" text-anchor="end" class="f hotkey">Ctrl + Espacio</text>
+
+      <!-- Tabs -->
+      <rect x="16" y="62" width="66" height="22" rx="6" fill="#FFFFFF"/>
+      <text x="49" y="77" text-anchor="middle" class="f tab-on">Historial</text>
+      <text x="124" y="77" text-anchor="middle" class="f tab-off">Diccionario</text>
+      <text x="208" y="77" text-anchor="middle" class="f tab-off">Configuración</text>
+      <text x="288" y="77" text-anchor="middle" class="f tab-off">Modelos</text>
+      <line x1="0" y1="92" x2="572" y2="92" stroke="#22232C"/>
+
+      <!-- Search + Actions -->
+      <rect x="16" y="102" width="194" height="24" rx="6" fill="#09090B" stroke="#2B2D38"/>
+      <text x="26" y="118" class="f muted">Buscar por texto o aplicación…</text>
+      <rect x="218" y="102" width="76" height="24" rx="6" fill="#1E1F27"/>
+      <text x="256" y="118" text-anchor="middle" class="f btn">Exportar JSON</text>
+      <rect x="300" y="102" width="72" height="24" rx="6" fill="#1E1F27"/>
+      <text x="336" y="118" text-anchor="middle" class="f btn">Exportar TXT</text>
+      <rect x="378" y="102" width="96" height="24" rx="6" fill="#1E1F27"/>
+      <text x="426" y="118" text-anchor="middle" class="f btn">Limpiar no fijados</text>
+      <text x="16" y="140" class="f meta">24 dictados · 2 fijados · 1 por recuperar · 4.8 min dictados</text>
+
+      <!-- Card 1 (Pinned) -->
+      <rect x="16" y="149" width="540" height="46" rx="8" fill="#141419" stroke="#262834"/>
+      <text x="26" y="164" class="f badge-pin">FIJADO</text>
+      <text x="64" y="164" class="f meta">2026-12-28 10:15 · WhatsApp.exe · 5.2s · tinyasr</text>
+      <rect x="420" y="154" width="42" height="16" rx="4" fill="#232530"/>
+      <text x="441" y="165" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Copiar</text>
+      <rect x="466" y="154" width="42" height="16" rx="4" fill="#232530"/>
+      <text x="487" y="165" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Desfijar</text>
+      <rect x="512" y="154" width="38" height="16" rx="4" fill="#232530"/>
+      <text x="531" y="165" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Eliminar</text>
+      <text x="26" y="183" class="f body">Hola, te confirmo la reunión de mañana a las diez en la oficina.</text>
+
+      <!-- Card 2 (Normal) -->
+      <rect x="16" y="201" width="540" height="46" rx="8" fill="#141419" stroke="#262834"/>
+      <text x="26" y="216" class="f meta">2026-12-28 09:42 · chrome.exe · 4.1s · tinyasr</text>
+      <rect x="420" y="206" width="42" height="16" rx="4" fill="#232530"/>
+      <text x="441" y="217" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Copiar</text>
+      <rect x="466" y="206" width="42" height="16" rx="4" fill="#232530"/>
+      <text x="487" y="217" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Fijar</text>
+      <rect x="512" y="206" width="38" height="16" rx="4" fill="#232530"/>
+      <text x="531" y="217" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Eliminar</text>
+      <text x="26" y="235" class="f body">Revisa el repositorio en GitHub y verifica que todas las pruebas pasen.</text>
+
+      <!-- Card 3 (Recovery) -->
+      <rect x="16" y="253" width="540" height="46" rx="8" fill="#2C1E12" stroke="#5A391E"/>
+      <text x="26" y="268" class="f badge-rec">RECUPERAR</text>
+      <text x="84" y="268" class="f meta">2026-12-28 09:30 · OpenCode · 7.4s · tinyasr</text>
+      <rect x="420" y="258" width="42" height="16" rx="4" fill="#3D2A19"/>
+      <text x="441" y="269" text-anchor="middle" class="f" style="font-size:8.8px;fill:#FFD8B0">Copiar</text>
+      <rect x="466" y="258" width="42" height="16" rx="4" fill="#3D2A19"/>
+      <text x="487" y="269" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Fijar</text>
+      <rect x="512" y="258" width="38" height="16" rx="4" fill="#3D2A19"/>
+      <text x="531" y="269" text-anchor="middle" class="f" style="font-size:8.8px;fill:#E4E6EE">Eliminar</text>
+      <text x="26" y="287" class="f body">Si cambiaste de ventana mientras hablabas, tu texto queda seguro aquí.</text>
+    </g>
+    <text x="0" y="340" class="f caption-title">1. Historial</text>
+    <text x="88" y="340" class="f caption-sub">— Busca, copia, fija, exporta y recupera dictados si cambiaste de ventana.</text>
+  </g>
+
+  <!-- ==================== PANEL 2: DICCIONARIO ==================== -->
+  <g transform="translate(660, 110)">
+    <g filter="url(#winShadow)">
+      <rect width="572" height="316" rx="14" fill="#0D0D10" stroke="#262730" stroke-width="1.2"/>
+      <!-- Title bar -->
+      <rect width="572" height="28" rx="14" fill="#17171C"/>
+      <rect y="14" width="572" height="14" fill="#17171C"/>
+      <rect x="12" y="6" width="16" height="16" rx="4" fill="#0B0B0F" stroke="#8C90A0" stroke-width="0.9"/>
+      <rect x="16" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <rect x="19" y="10" width="1.5" height="8" rx="0.7" fill="#fff"/>
+      <rect x="22" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <text x="35" y="18" class="f win-title">RoyoVoz — Dictado por voz</text>
+      <text x="518" y="18" class="f win-title">—   □   ×</text>
+
+      <!-- App header -->
+      <text x="16" y="52" class="f app-name">RoyoVoz</text>
+      <text x="88" y="52" class="f app-tag">hablar es escribir</text>
+      <text x="556" y="51" text-anchor="end" class="f hotkey">Ctrl + Espacio</text>
+
+      <!-- Tabs -->
+      <text x="49" y="77" text-anchor="middle" class="f tab-off">Historial</text>
+      <rect x="86" y="62" width="76" height="22" rx="6" fill="#FFFFFF"/>
+      <text x="124" y="77" text-anchor="middle" class="f tab-on">Diccionario</text>
+      <text x="208" y="77" text-anchor="middle" class="f tab-off">Configuración</text>
+      <text x="288" y="77" text-anchor="middle" class="f tab-off">Modelos</text>
+      <line x1="0" y1="92" x2="572" y2="92" stroke="#22232C"/>
+
+      <text x="16" y="114" class="f muted">Añade nombres propios, siglas y vocabulario técnico para que se escriban exactos.</text>
+
+      <!-- Add row -->
+      <rect x="16" y="126" width="150" height="24" rx="6" fill="#09090B" stroke="#2B2D38"/>
+      <text x="24" y="142" class="f muted">ej. royo voz</text>
+      <text x="176" y="142" class="f muted">→</text>
+      <rect x="192" y="126" width="144" height="24" rx="6" fill="#09090B" stroke="#2B2D38"/>
+      <text x="200" y="142" class="f muted">ej. RoyoVoz</text>
+      <rect x="344" y="126" width="140" height="24" rx="6" fill="#09090B" stroke="#2B2D38"/>
+      <text x="352" y="142" class="f muted">Nota opcional</text>
+      <rect x="492" y="126" width="64" height="24" rx="6" fill="#FFFFFF"/>
+      <text x="524" y="142" text-anchor="middle" class="f tab-on">Añadir</text>
+      <line x1="16" y1="162" x2="556" y2="162" stroke="#22232C"/>
+
+      <!-- Dictionary entries -->
+      <g transform="translate(16, 178)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="24" y="1" class="f muted">royo voz</text><text x="118" y="1" class="f muted">→</text><text x="136" y="1" class="f val">RoyoVoz</text><text x="220" y="1" class="f meta">(Nombre de la aplicación)</text>
+        <text x="538" y="1" text-anchor="end" class="f meta">Eliminar</text>
+      </g>
+      <g transform="translate(16, 204)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="24" y="1" class="f muted">open code</text><text x="118" y="1" class="f muted">→</text><text x="136" y="1" class="f val">OpenCode</text><text x="220" y="1" class="f meta">(Agente de programación)</text>
+        <text x="538" y="1" text-anchor="end" class="f meta">Eliminar</text>
+      </g>
+      <g transform="translate(16, 230)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="24" y="1" class="f muted">postgre sql</text><text x="118" y="1" class="f muted">→</text><text x="136" y="1" class="f val">PostgreSQL</text><text x="220" y="1" class="f meta">(Base de datos)</text>
+        <text x="538" y="1" text-anchor="end" class="f meta">Eliminar</text>
+      </g>
+      <g transform="translate(16, 256)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="24" y="1" class="f muted">cloud flare</text><text x="118" y="1" class="f muted">→</text><text x="136" y="1" class="f val">Cloudflare</text><text x="220" y="1" class="f meta">(Infraestructura)</text>
+        <text x="538" y="1" text-anchor="end" class="f meta">Eliminar</text>
+      </g>
+      <g transform="translate(16, 282)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="24" y="1" class="f muted">git hub</text><text x="118" y="1" class="f muted">→</text><text x="136" y="1" class="f val">GitHub</text><text x="220" y="1" class="f meta">(Plataforma Git)</text>
+        <text x="538" y="1" text-anchor="end" class="f meta">Eliminar</text>
+      </g>
+    </g>
+    <text x="0" y="340" class="f caption-title">2. Diccionario</text>
+    <text x="108" y="340" class="f caption-sub">— Enseña tus nombres, marcas y siglas para que salgan perfectos.</text>
+  </g>
+
+  <!-- ==================== PANEL 3: CONFIGURACIÓN ==================== -->
+  <g transform="translate(48, 488)">
+    <g filter="url(#winShadow)">
+      <rect width="572" height="316" rx="14" fill="#0D0D10" stroke="#262730" stroke-width="1.2"/>
+      <!-- Title bar -->
+      <rect width="572" height="28" rx="14" fill="#17171C"/>
+      <rect y="14" width="572" height="14" fill="#17171C"/>
+      <rect x="12" y="6" width="16" height="16" rx="4" fill="#0B0B0F" stroke="#8C90A0" stroke-width="0.9"/>
+      <rect x="16" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <rect x="19" y="10" width="1.5" height="8" rx="0.7" fill="#fff"/>
+      <rect x="22" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <text x="35" y="18" class="f win-title">RoyoVoz — Dictado por voz</text>
+      <text x="518" y="18" class="f win-title">—   □   ×</text>
+
+      <!-- App header -->
+      <text x="16" y="52" class="f app-name">RoyoVoz</text>
+      <text x="88" y="52" class="f app-tag">hablar es escribir</text>
+      <text x="556" y="51" text-anchor="end" class="f hotkey">Ctrl + Espacio</text>
+
+      <!-- Tabs -->
+      <text x="49" y="77" text-anchor="middle" class="f tab-off">Historial</text>
+      <text x="124" y="77" text-anchor="middle" class="f tab-off">Diccionario</text>
+      <rect x="166" y="62" width="88" height="22" rx="6" fill="#FFFFFF"/>
+      <text x="210" y="77" text-anchor="middle" class="f tab-on">Configuración</text>
+      <text x="288" y="77" text-anchor="middle" class="f tab-off">Modelos</text>
+      <line x1="0" y1="92" x2="572" y2="92" stroke="#22232C"/>
+
+      <!-- Settings rows -->
+      <text x="16" y="114" class="f sec">Motor, idioma y micrófono</text>
+      <rect x="16" y="122" width="166" height="22" rx="5" fill="#1E1F27"/><text x="24" y="137" class="f btn">Motor: TinyASR (local)</text>
+      <rect x="190" y="122" width="144" height="22" rx="5" fill="#1E1F27"/><text x="198" y="137" class="f btn">Idioma: Español (es)</text>
+      <rect x="342" y="122" width="214" height="22" rx="5" fill="#1E1F27"/><text x="350" y="137" class="f btn">Modo: Progresivo en vivo</text>
+
+      <rect x="16" y="150" width="320" height="22" rx="5" fill="#1E1F27"/><text x="24" y="165" class="f btn">Micrófono: Predeterminado del sistema</text>
+      <text x="346" y="165" class="f lbl">Atajo: Ctrl + Espacio</text>
+
+      <text x="16" y="196" class="f sec">Privacidad y comodidad</text>
+      <g transform="translate(16, 212)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="22" y="1" class="f lbl">Evitar envíos accidentales (sin Enter automático)</text>
+      </g>
+      <g transform="translate(16, 234)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="22" y="1" class="f lbl">Sonidos sutiles de inicio y término</text>
+      </g>
+      <g transform="translate(16, 256)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#FFFFFF"/><path d="M3 -3.5 L5.5 -1 L10 -6.5" fill="none" stroke="#0B0B0F" stroke-width="1.6"/>
+        <text x="22" y="1" class="f lbl">Iniciar automáticamente con Windows</text>
+      </g>
+      <g transform="translate(300, 234)">
+        <rect x="0" y="-10" width="13" height="13" rx="3" fill="#232530" stroke="#5A5E70"/>
+        <text x="22" y="1" class="f lbl">Modo privado (sin historial)</text>
+      </g>
+      <rect x="16" y="274" width="126" height="26" rx="6" fill="#FFFFFF"/>
+      <text x="79" y="291" text-anchor="middle" class="f tab-on">Guardar y aplicar</text>
+      <text x="154" y="291" class="f meta">Se aplica al instante sin reiniciar.</text>
+    </g>
+    <text x="0" y="340" class="f caption-title">3. Configuración</text>
+    <text x="128" y="340" class="f caption-sub">— Elige idioma, micrófono, atajo, sonidos, modo privado e inicio automático.</text>
+  </g>
+
+  <!-- ==================== PANEL 4: MODELOS ==================== -->
+  <g transform="translate(660, 488)">
+    <g filter="url(#winShadow)">
+      <rect width="572" height="316" rx="14" fill="#0D0D10" stroke="#262730" stroke-width="1.2"/>
+      <!-- Title bar -->
+      <rect width="572" height="28" rx="14" fill="#17171C"/>
+      <rect y="14" width="572" height="14" fill="#17171C"/>
+      <rect x="12" y="6" width="16" height="16" rx="4" fill="#0B0B0F" stroke="#8C90A0" stroke-width="0.9"/>
+      <rect x="16" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <rect x="19" y="10" width="1.5" height="8" rx="0.7" fill="#fff"/>
+      <rect x="22" y="12" width="1.5" height="4" rx="0.7" fill="#fff"/>
+      <text x="35" y="18" class="f win-title">RoyoVoz — Dictado por voz</text>
+      <text x="518" y="18" class="f win-title">—   □   ×</text>
+
+      <!-- App header -->
+      <text x="16" y="52" class="f app-name">RoyoVoz</text>
+      <text x="88" y="52" class="f app-tag">hablar es escribir</text>
+      <text x="556" y="51" text-anchor="end" class="f hotkey">Ctrl + Espacio</text>
+
+      <!-- Tabs -->
+      <text x="49" y="77" text-anchor="middle" class="f tab-off">Historial</text>
+      <text x="124" y="77" text-anchor="middle" class="f tab-off">Diccionario</text>
+      <text x="208" y="77" text-anchor="middle" class="f tab-off">Configuración</text>
+      <rect x="256" y="62" width="68" height="22" rx="6" fill="#FFFFFF"/>
+      <text x="290" y="77" text-anchor="middle" class="f tab-on">Modelos</text>
+      <line x1="0" y1="92" x2="572" y2="92" stroke="#22232C"/>
+
+      <text x="16" y="120" class="f sec">Modelos locales de TinyASR</text>
+      <text x="16" y="138" class="f meta">Carpeta: %LOCALAPPDATA%\RoyoVoz\models</text>
+
+      <!-- Model cards -->
+      <rect x="16" y="152" width="540" height="32" rx="7" fill="#141419" stroke="#262834"/>
+      <text x="28" y="172" class="f ok">OK</text>
+      <text x="56" y="172" class="f val">en-es-it-pt.tzf</text>
+      <text x="150" y="172" class="f meta">35.21 MiB — Español, inglés, portugués e italiano</text>
+
+      <rect x="16" y="190" width="540" height="32" rx="7" fill="#141419" stroke="#262834"/>
+      <text x="28" y="210" class="f ok">OK</text>
+      <text x="56" y="210" class="f val">silero_vad.onnx</text>
+      <text x="156" y="210" class="f meta">2.10 MiB — Detección inteligente de voz y pausas</text>
+
+      <rect x="16" y="228" width="540" height="32" rx="7" fill="#141419" stroke="#262834"/>
+      <text x="28" y="248" class="f ok">OK</text>
+      <text x="56" y="248" class="f val">tinypar.tpar</text>
+      <text x="138" y="248" class="f meta">0.77 MiB — Puntuación y formato de párrafos</text>
+
+      <text x="16" y="280" class="f ok">Todos los modelos están listos para uso 100% offline.</text>
+      <text x="16" y="298" class="f meta">RoyoVoz no guarda audio, no envía telemetría y no reescribe tus dictados con IA.</text>
+    </g>
+    <text x="0" y="340" class="f caption-title">4. Modelos</text>
+    <text x="88" y="340" class="f caption-sub">— Ya vienen incluidos en el instalador. Funciona sin Internet.</text>
+  </g>
+</svg>

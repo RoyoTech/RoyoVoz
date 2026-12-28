@@ -15,6 +15,19 @@ Una alternativa abierta y respetuosa de tu privacidad frente a Wispr Flow y sust
   <img src="docs/royovoz-como-funciona.png" alt="Cómo funciona RoyoVoz en 3 pasos sencillos: instala una vez, pulsa Ctrl + Espacio, habla y se escribe solo" width="100%" />
 </p>
 
+## Mucho más que Ctrl + Espacio
+
+<p align="center">
+  <img src="docs/royovoz-panel-completo.png" alt="Las 4 pestañas de RoyoVoz: Historial, Diccionario, Configuración y Modelos locales" width="100%" />
+</p>
+
+| Pestaña | Para qué sirve |
+|---|---|
+| **Historial** | Conserva tus últimos 100 dictados (configurable) en SQLite local. Permite buscar por texto o aplicación, copiar, fijar los importantes, eliminar, exportar a JSON/TXT y **recuperar** el texto si cambiaste de ventana mientras hablabas. |
+| **Diccionario** | Añade nombres propios, marcas, siglas y vocabulario técnico (por ejemplo `royo voz` → `RoyoVoz`, `open code` → `OpenCode`) para que siempre se escriban exactos. |
+| **Configuración** | Elige motor ASR intercambiable, idioma (`es`/`en`/`pt`/`it`), modo de inserción (progresivo, por frase o al detener), micrófono, atajo global, sonidos sutiles, **modo privado** (sin historial), protección anti-`Enter` e inicio automático con Windows. |
+| **Modelos** | Muestra el estado de los modelos locales (`en-es-it-pt.tzf`, `silero_vad.onnx`, `tinypar.tpar`). Ya vienen incluidos en el instalador para funcionar 100 % sin Internet. |
+
 ---
 
 ## Características principales
