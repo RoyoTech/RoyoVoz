@@ -2,14 +2,14 @@
 
 **Hablar es escribir.**
 
+[![Descargar para Windows (Instalador)](https://img.shields.io/badge/Descargar_Windows_x64-RoyoVoz_v0.1.0_(7.5_MB)-000000?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe)
+[![Binario Portable](https://img.shields.io/badge/Binario_Portable-royovoz.exe_(16.2_MB)-24292F?style=for-the-badge)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/royovoz.exe)
+
+**Clic directo:** [RoyoVoz-Setup-x64-v0.1.0.exe](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe) · [royovoz.exe](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/royovoz.exe) · [SHA256SUMS.txt](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/SHA256SUMS.txt) · [Releases](https://github.com/RoyoTech/RoyoVoz/releases/latest)
+
 RoyoVoz es una aplicación nativa para **Windows 11**, ligera, privada, gratuita y **100% desarrollada en Rust**, pensada para dictar por voz directamente en cualquier aplicación del PC: **Pi, Codex, OpenCode, Windows Terminal, WhatsApp, navegadores y editores**.
 
 Una alternativa abierta y respetuosa de tu privacidad frente a Wispr Flow y sustancialmente mejor que `Windows + H`.
-
-> ### Descarga directa (Windows 10/11 x64)
-> - **[Descargar instalador (`RoyoVoz-Setup-x64-v0.1.0.exe`, 7,49 MB)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/RoyoVoz-Setup-x64-v0.1.0.exe)** — recomendado, no requiere permisos de administrador
-> - **[Descargar binario portable (`royovoz.exe`, 16,24 MB)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/royovoz.exe)**
-> - [Verificación SHA-256 (`SHA256SUMS.txt`)](https://github.com/RoyoTech/RoyoVoz/releases/download/v0.1.0/SHA256SUMS.txt) · [Todas las versiones (Releases)](https://github.com/RoyoTech/RoyoVoz/releases/latest)
 
 ---
 
