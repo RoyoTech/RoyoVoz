@@ -99,7 +99,9 @@ impl DictationController {
                 ControllerAction::None
             }
             TriggerEvent::HotkeyUp => match self.phase {
-                DictationPhase::ListeningPendingGesture => {
+                DictationPhase::ListeningPendingGesture | DictationPhase::ListeningHold => {
+                    // Always evaluate tap vs hold using the PHYSICAL down/up timestamps so any
+                    // audio-device startup delay can never turn a quick tap into a false PTT release.
                     let held = self
                         .hotkey_down_at
                         .map(|t0| now.saturating_duration_since(t0))
@@ -113,11 +115,6 @@ impl DictationController {
                         self.phase = DictationPhase::ListeningContinuous;
                         ControllerAction::None
                     }
-                }
-                DictationPhase::ListeningHold => {
-                    self.phase = DictationPhase::Idle;
-                    self.hotkey_down_at = None;
-                    ControllerAction::StopListening { cancelled: false }
                 }
                 DictationPhase::Idle | DictationPhase::ListeningContinuous => {
                     self.hotkey_down_at = None;
@@ -182,6 +179,22 @@ mod tests {
             ControllerAction::StopListening { cancelled: false }
         );
         assert_eq!(c.phase(), DictationPhase::Idle);
+    }
+
+    #[test]
+    fn delayed_processing_does_not_turn_short_tap_into_hold() {
+        let mut c = DictationController::new(300);
+        let t0 = Instant::now();
+        assert_eq!(c.handle(TriggerEvent::HotkeyDown, t0), ControllerAction::StartListening);
+        // Simulate main loop blocked 600ms opening WASAPI microphone; Tick advances phase to Hold
+        c.handle(TriggerEvent::Tick, t0 + Duration::from_millis(600));
+        assert_eq!(c.phase(), DictationPhase::ListeningHold);
+        // Physical release happened at 95ms -> MUST stay in Continuous listening!
+        assert_eq!(
+            c.handle(TriggerEvent::HotkeyUp, t0 + Duration::from_millis(95)),
+            ControllerAction::None
+        );
+        assert_eq!(c.phase(), DictationPhase::ListeningContinuous);
     }
 
     #[test]

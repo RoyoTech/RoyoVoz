@@ -294,12 +294,20 @@ fn run_daemon() -> Result<()> {
             tray.update_state(build_tray_state(&cfg, active.is_some(), hint));
         }
 
-        // 2. Process hotkey events
+        // 2. Process hotkey events using exact physical hook timestamps
         while let Ok(ev) = hk_rx.try_recv() {
             let action = match ev {
-                HotkeyEvent::Down => controller.handle(TriggerEvent::HotkeyDown, Instant::now()),
-                HotkeyEvent::Up => controller.handle(TriggerEvent::HotkeyUp, Instant::now()),
-                HotkeyEvent::CancelEsc => controller.handle(TriggerEvent::CancelEsc, Instant::now()),
+                HotkeyEvent::Down(at) => controller.handle(TriggerEvent::HotkeyDown, at),
+                HotkeyEvent::Up(at) => {
+                    let act = controller.handle(TriggerEvent::HotkeyUp, at);
+                    log::info!(
+                        "Hotkey UP processed -> phase={:?} action={:?}",
+                        controller.phase(),
+                        act
+                    );
+                    act
+                }
+                HotkeyEvent::CancelEsc(at) => controller.handle(TriggerEvent::CancelEsc, at),
                 HotkeyEvent::ManualKeyIntervention => {
                     if let Some(ref sess) = active {
                         sess.manual_flag.store(true, Ordering::Relaxed);
@@ -428,28 +436,6 @@ fn start_session(
     };
 
     let target = capture_foreground();
-    let mic = match MicCapture::start(cfg.microphone.as_deref(), Arc::clone(levels)) {
-        Ok(m) => m,
-        Err(e) => {
-            log::error!("Microphone start failed: {e:#}");
-            tray.notify(
-                "RoyoVoz — error de micrófono",
-                &format!("No se pudo abrir el micrófono: {e}"),
-                true,
-            );
-            tray.update_state(build_tray_state(cfg, false, "Error de micrófono"));
-            return;
-        }
-    };
-    log::info!(
-        "Session started: target='{}' ({}) hwnd=0x{:x} mic='{}' ({}Hz)",
-        target.process_name,
-        target.window_title,
-        target.hwnd,
-        mic.device_name,
-        mic.input_sample_rate
-    );
-
     let dictionary: Vec<DictionaryEntry> = storage
         .lock()
         .ok()
@@ -460,6 +446,7 @@ fn start_session(
     let manual_flag = Arc::new(AtomicBool::new(false));
     cancelled_flag.store(false, Ordering::Relaxed);
 
+    // Show pill & play start sound IMMEDIATELY (<1 ms) — never stall main loop waiting on WASAPI!
     overlay.show(target.hwnd);
     hotkey.set_listening(true);
     sound::play_cue(SoundCue::Start, cfg.sound_cues);
@@ -467,6 +454,7 @@ fn start_session(
 
     let cfg_clone = cfg.clone();
     let store_clone = Arc::clone(storage);
+    let levels_c = Arc::clone(levels);
     let stop_c = Arc::clone(&stop_flag);
     let manual_c = Arc::clone(&manual_flag);
     let cancel_c = Arc::clone(cancelled_flag);
@@ -474,6 +462,21 @@ fn start_session(
     let join = thread::Builder::new()
         .name("royovoz-session".to_string())
         .spawn(move || {
+            let mic = match MicCapture::start(cfg_clone.microphone.as_deref(), levels_c) {
+                Ok(m) => m,
+                Err(e) => {
+                    log::error!("Microphone start failed: {e:#}");
+                    return;
+                }
+            };
+            log::info!(
+                "Session started: target='{}' ({}) hwnd=0x{:x} mic='{}' ({}Hz)",
+                target.process_name,
+                target.window_title,
+                target.hwnd,
+                mic.device_name,
+                mic.input_sample_rate
+            );
             run_dictation_worker(
                 eng,
                 mic,

@@ -15,11 +15,13 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
+use std::time::Instant;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HotkeyEvent {
-    Down,
-    Up,
-    CancelEsc,
+    Down(Instant),
+    Up(Instant),
+    CancelEsc(Instant),
     /// User pressed a physical editing/navigation key during active dictation.
     ManualKeyIntervention,
 }
@@ -278,7 +280,7 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
         if is_down && vk == VK_ESCAPE as u32 && shared.listening.load(Ordering::Relaxed) {
             shared.combo_active.store(false, Ordering::Relaxed);
             log::info!("Esc pressed -> CancelEsc");
-            send_event(shared, HotkeyEvent::CancelEsc);
+            send_event(shared, HotkeyEvent::CancelEsc(Instant::now()));
             return 1;
         }
 
@@ -291,13 +293,13 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
                     shared.combo_active.store(true, Ordering::Relaxed);
                     shared.suppress_trigger_up.store(true, Ordering::Relaxed);
                     log::info!("Hotkey DOWN ({})", spec.display_label());
-                    send_event(shared, HotkeyEvent::Down);
+                    send_event(shared, HotkeyEvent::Down(Instant::now()));
                     return 1;
                 }
             } else if is_up && shared.suppress_trigger_up.swap(false, Ordering::Relaxed) {
                 if shared.combo_active.swap(false, Ordering::Relaxed) {
                     log::info!("Hotkey UP (trigger key)");
-                    send_event(shared, HotkeyEvent::Up);
+                    send_event(shared, HotkeyEvent::Up(Instant::now()));
                 }
                 return 1;
             }
@@ -312,7 +314,7 @@ unsafe extern "system" fn ll_keyboard_proc(code: i32, wparam: WPARAM, lparam: LP
             if released_needed_mod {
                 shared.combo_active.store(false, Ordering::Relaxed);
                 log::info!("Hotkey UP (modifier released)");
-                send_event(shared, HotkeyEvent::Up);
+                send_event(shared, HotkeyEvent::Up(Instant::now()));
             }
         }
 
