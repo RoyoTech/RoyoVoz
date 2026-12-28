@@ -139,7 +139,7 @@ impl Default for AppConfig {
             sound_cues: true,
             private_mode: false,
             history_limit: 100,
-            autostart: false,
+            autostart: true,
             dictionary_context_biasing: true,
             context_bias_score: 1.3,
             models_dir: None,

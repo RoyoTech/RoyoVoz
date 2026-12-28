@@ -6,6 +6,7 @@
 *.lib
 *.dll
 *.exp
+!crates/royovoz-app/assets/royovoz.ico
 
 # Local ASR models (downloaded at runtime or by setup script)
 /models/

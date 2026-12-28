@@ -1,20 +1,22 @@
-/// Procedurally generates the minimalist RoyoVoz icon (obsidian rounded square + crisp white sound waves).
+/// Procedurally generates the minimalist RoyoVoz icon (obsidian rounded square, crisp light ring, white sound waves).
+/// Designed to pop clearly on BOTH dark and light Windows 11 taskbars, Desktop, and Explorer.
 /// Returns RGBA pixels (`size * size * 4`).
 pub fn generate_icon_rgba(size: usize) -> Vec<u8> {
     let mut buf = vec![0u8; size * size * 4];
     let sf = size as f32;
     let half = sf * 0.5;
-    let radius = sf * 0.28;
+    let radius = sf * 0.27;
+    let ring_w = (sf * 0.055).max(1.2);
 
-    // 5 crisp symmetric vertical wave bars (matches the floating pill identity!)
+    // 5 bold symmetric vertical wave bars (matches the floating pill identity!)
     let bars: [(f32, f32); 5] = [
         (0.24, 0.24),
-        (0.37, 0.44),
-        (0.50, 0.62),
-        (0.63, 0.44),
+        (0.37, 0.45),
+        (0.50, 0.64),
+        (0.63, 0.45),
         (0.76, 0.24),
     ];
-    let bar_w = (sf * 0.072).max(1.5);
+    let bar_w = (sf * 0.078).max(1.6);
 
     for py in 0..size {
         let y = py as f32 + 0.5;
@@ -30,11 +32,11 @@ pub fn generate_icon_rgba(size: usize) -> Vec<u8> {
                 continue;
             }
 
-            // Deep obsidian fill + subtle edge highlight
-            let edge = ((dist + 1.4).clamp(0.0, 1.0)) * ((0.2 - dist).clamp(0.0, 1.0));
-            let mut r = 14.0 + edge * 55.0;
-            let mut g = 14.0 + edge * 55.0;
-            let mut b = 18.0 + edge * 65.0;
+            // Deep obsidian fill + bright subtle outer ring so it stands out cleanly on dark taskbars too.
+            let ring_cov = ((dist + ring_w) / 1.0).clamp(0.0, 1.0) * (0.5 - dist).clamp(0.0, 1.0);
+            let mut r = 14.0 + ring_cov * 160.0;
+            let mut g = 14.0 + ring_cov * 162.0;
+            let mut b = 18.0 + ring_cov * 172.0;
 
             for &(cx_frac, h_frac) in &bars {
                 let cx = cx_frac * sf;
@@ -48,8 +50,8 @@ pub fn generate_icon_rgba(size: usize) -> Vec<u8> {
                 let bdist = (bqx * bqx + bqy * bqy).sqrt() - br;
                 let bc = (0.5 - bdist).clamp(0.0, 1.0);
                 if bc > 0.0 {
-                    r = r * (1.0 - bc) + 252.0 * bc;
-                    g = g * (1.0 - bc) + 252.0 * bc;
+                    r = r * (1.0 - bc) + 255.0 * bc;
+                    g = g * (1.0 - bc) + 255.0 * bc;
                     b = b * (1.0 - bc) + 255.0 * bc;
                 }
             }
@@ -64,24 +66,22 @@ pub fn generate_icon_rgba(size: usize) -> Vec<u8> {
     buf
 }
 
-/// Encodes our procedural icon into a multi-size Windows `.ico` file (16, 32, 48, 64 px BMP entries).
+/// Encodes our procedural icon into a multi-size Windows `.ico` file (16, 32, 48, 64, 128, 256 px).
 #[allow(dead_code)]
 pub fn write_ico_file(path: &std::path::Path) -> anyhow::Result<()> {
-    let sizes = [16usize, 32, 48, 64];
+    let sizes = [16usize, 32, 48, 64, 128, 256];
     let mut images: Vec<(usize, Vec<u8>)> = Vec::new();
     for s in sizes {
         let rgba = generate_icon_rgba(s);
         let mut dib = Vec::with_capacity(40 + s * s * 4 + s * ((s + 31) / 32) * 4);
-        // BITMAPINFOHEADER (height is doubled to include AND mask)
         dib.extend_from_slice(&40u32.to_le_bytes());
         dib.extend_from_slice(&(s as i32).to_le_bytes());
         dib.extend_from_slice(&((s * 2) as i32).to_le_bytes());
-        dib.extend_from_slice(&1u16.to_le_bytes()); // planes
-        dib.extend_from_slice(&32u16.to_le_bytes()); // bpp
-        dib.extend_from_slice(&0u32.to_le_bytes()); // BI_RGB
+        dib.extend_from_slice(&1u16.to_le_bytes());
+        dib.extend_from_slice(&32u16.to_le_bytes());
+        dib.extend_from_slice(&0u32.to_le_bytes());
         dib.extend_from_slice(&((s * s * 4) as u32).to_le_bytes());
         dib.extend_from_slice(&[0u8; 16]);
-        // Bottom-up BGRA pixels
         for y in (0..s).rev() {
             for x in 0..s {
                 let i = (y * s + x) * 4;
@@ -91,7 +91,6 @@ pub fn write_ico_file(path: &std::path::Path) -> anyhow::Result<()> {
                 dib.push(rgba[i + 3]);
             }
         }
-        // Empty AND mask (all 0)
         let row_bytes = ((s + 31) / 32) * 4;
         dib.resize(dib.len() + row_bytes * s, 0);
         images.push((s, dib));
@@ -99,12 +98,13 @@ pub fn write_ico_file(path: &std::path::Path) -> anyhow::Result<()> {
 
     let mut ico = Vec::new();
     ico.extend_from_slice(&0u16.to_le_bytes());
-    ico.extend_from_slice(&1u16.to_le_bytes()); // ICO type
+    ico.extend_from_slice(&1u16.to_le_bytes());
     ico.extend_from_slice(&(images.len() as u16).to_le_bytes());
     let mut offset = 6 + 16 * images.len();
     for (s, dib) in &images {
-        ico.push(*s as u8);
-        ico.push(*s as u8);
+        // In ICO format, 256px is encoded as byte 0.
+        ico.push(if *s >= 256 { 0 } else { *s as u8 });
+        ico.push(if *s >= 256 { 0 } else { *s as u8 });
         ico.push(0);
         ico.push(0);
         ico.extend_from_slice(&1u16.to_le_bytes());

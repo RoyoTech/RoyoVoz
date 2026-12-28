@@ -21,3 +21,6 @@ royovoz-core = { path = "../royovoz-core" }
 royovoz-win = { path = "../royovoz-win" }
 serde_json.workspace = true
 windows-sys.workspace = true
+
+[build-dependencies]
+winresource = "0.1"
